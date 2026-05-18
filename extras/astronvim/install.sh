@@ -3,6 +3,8 @@ set -euo pipefail
 
 DEPENDS=(git neovim)
 
+sudo pacman -S --noconfirm --needed base-devel
+
 if [[ -z "${STACK:-}" ]]; then
     echo "ERROR: STACK env var is not set." >&2
     exit 1
