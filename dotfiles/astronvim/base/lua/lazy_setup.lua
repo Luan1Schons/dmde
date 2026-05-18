@@ -3,7 +3,6 @@ local config_path = vim.fn.stdpath("config")
 local specs = {
   {
     "AstroNvim/AstroNvim",
-    version = "^4",
     import = "astronvim.plugins",
   },
   { import = "community" },
