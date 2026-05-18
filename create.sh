@@ -10,8 +10,9 @@ usage() {
         [[ "${name}" == "lib" ]] && continue
         printf '%s ' "${name}"
     done)"
-    echo "Usage: $0 <stack>"
+    echo "Usage: $0 <stack> [name]"
     echo "Available stacks: ${stacks}"
+    echo "Tip: 'name' defaults to 'dev-<stack>' if not provided"
 }
 
 if [[ $# -eq 0 ]]; then
@@ -29,7 +30,7 @@ if [[ ! -f "${SETUP_SH}" ]]; then
     exit 1
 fi
 
-CONTAINER="dev-${STACK}"
+CONTAINER="${2:-dev-${STACK}}"
 
 echo "Creating container '${CONTAINER}' with archlinux:latest..."
 distrobox create --name "${CONTAINER}" --image archlinux:latest

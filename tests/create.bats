@@ -37,3 +37,14 @@ teardown() {
     assert_called_with "distrobox enter dev-laravel"
     assert_called_with "distrobox/laravel/setup.sh"
 }
+
+@test "create.sh: uses custom name when provided" {
+    bash "$CREATE_SH" laravel my-api
+    assert_called_with "distrobox create --name my-api --image archlinux:latest"
+    assert_called_with "distrobox enter my-api"
+}
+
+@test "create.sh: defaults to dev-<stack> when no name given" {
+    bash "$CREATE_SH" laravel
+    assert_called_with "distrobox create --name dev-laravel --image archlinux:latest"
+}
