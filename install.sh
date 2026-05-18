@@ -6,8 +6,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 usage() {
     local available
     available="$(find "${REPO_ROOT}/extras" -mindepth 1 -maxdepth 1 -type d -printf '%f ' 2>/dev/null || true)"
-    echo "Usage: $0 <container> <extra>"
+    echo "Usage: $0 <container> <extra> [extra2 ...]"
     echo "Available extras: ${available}"
+    echo "Tip: container name can omit the 'dev-' prefix (e.g. 'python' resolves to 'dev-python')"
 }
 
 if [[ $# -lt 2 ]]; then
@@ -17,19 +18,29 @@ if [[ $# -lt 2 ]]; then
 fi
 
 CONTAINER="$1"
-EXTRA="$2"
+shift
+EXTRAS=("$@")
 
-if ! distrobox list 2>/dev/null | grep -q "${CONTAINER}"; then
-    echo "ERROR: Container '${CONTAINER}' not found. Run: distrobox list" >&2
-    exit 1
+# Auto-resolve dev- prefix if the bare name is not found as a complete token
+_dl="$(distrobox list 2>/dev/null)"
+if ! printf '%s\n' "${_dl}" | grep -qE "(^|[[:space:]])${CONTAINER}([[:space:]]|$)"; then
+    if printf '%s\n' "${_dl}" | grep -qE "(^|[[:space:]])dev-${CONTAINER}([[:space:]]|$)"; then
+        CONTAINER="dev-${CONTAINER}"
+    else
+        echo "ERROR: Container '${CONTAINER}' not found. Run: distrobox list" >&2
+        exit 1
+    fi
 fi
+unset _dl
 
-EXTRA_SCRIPT="${REPO_ROOT}/extras/${EXTRA}/install.sh"
-if [[ ! -f "${EXTRA_SCRIPT}" ]]; then
-    echo "ERROR: Unknown extra '${EXTRA}'. No script at ${EXTRA_SCRIPT}." >&2
-    usage >&2
-    exit 1
-fi
+for EXTRA in "${EXTRAS[@]}"; do
+    EXTRA_SCRIPT="${REPO_ROOT}/extras/${EXTRA}/install.sh"
+    if [[ ! -f "${EXTRA_SCRIPT}" ]]; then
+        echo "ERROR: Unknown extra '${EXTRA}'. No script at ${EXTRA_SCRIPT}." >&2
+        usage >&2
+        exit 1
+    fi
+done
 
 MARKER_DIR="${HOME}/.local/share/dev-env/extras/${CONTAINER}"
 
@@ -72,4 +83,6 @@ install_extra() {
     echo "  [${name}] done."
 }
 
-install_extra "${EXTRA}"
+for EXTRA in "${EXTRAS[@]}"; do
+    install_extra "${EXTRA}"
+done

@@ -69,3 +69,15 @@ teardown() {
     run grep "extras/neovim/install.sh" "$MOCK_CALLS_LOG"
     [ "$status" -ne 0 ]
 }
+
+@test "install.sh: auto-resolves dev- prefix for container name" {
+    run bash "$INSTALL_SH" "laravel" "brew"
+    [ "$status" -eq 0 ]
+    assert_called_with "distrobox run --name dev-laravel"
+}
+
+@test "install.sh: installs multiple extras in one command" {
+    bash "$INSTALL_SH" "dev-laravel" "brew" "neovim"
+    assert_called_with "extras/brew/install.sh"
+    assert_called_with "extras/neovim/install.sh"
+}
