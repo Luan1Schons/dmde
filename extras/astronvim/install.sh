@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEPENDS=(neovim)
+DEPENDS=(git neovim)
 
 NVIM_CONFIG="${HOME}/.config/nvim"
 
