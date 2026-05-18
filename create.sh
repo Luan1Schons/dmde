@@ -35,6 +35,6 @@ echo "Creating container '${CONTAINER}' with archlinux:latest..."
 distrobox create --name "${CONTAINER}" --image archlinux:latest
 
 echo "Running setup for '${STACK}'..."
-distrobox run --name "${CONTAINER}" -- bash "${SETUP_SH}"
+distrobox enter "${CONTAINER}" -- bash "${SETUP_SH}"
 
 echo "Done! Enter with: distrobox enter ${CONTAINER}"

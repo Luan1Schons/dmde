@@ -32,8 +32,8 @@ teardown() {
     assert_called_with "distrobox create --name dev-laravel --image archlinux:latest"
 }
 
-@test "create.sh: calls distrobox run with setup.sh path" {
+@test "create.sh: calls distrobox enter with setup.sh path" {
     bash "$CREATE_SH" laravel
-    assert_called_with "distrobox run --name dev-laravel"
+    assert_called_with "distrobox enter dev-laravel"
     assert_called_with "distrobox/laravel/setup.sh"
 }

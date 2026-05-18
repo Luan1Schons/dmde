@@ -48,7 +48,7 @@ teardown() {
 @test "install.sh: runs brew extra (no deps) via distrobox run" {
     run bash "$INSTALL_SH" "dev-laravel" "brew"
     [ "$status" -eq 0 ]
-    assert_called_with "distrobox run --name dev-laravel"
+    assert_called_with "distrobox enter dev-laravel"
     assert_called_with "extras/brew/install.sh"
 }
 
@@ -73,7 +73,7 @@ teardown() {
 @test "install.sh: auto-resolves dev- prefix for container name" {
     run bash "$INSTALL_SH" "laravel" "brew"
     [ "$status" -eq 0 ]
-    assert_called_with "distrobox run --name dev-laravel"
+    assert_called_with "distrobox enter dev-laravel"
 }
 
 @test "install.sh: installs multiple extras in one command" {

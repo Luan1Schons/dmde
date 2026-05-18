@@ -78,7 +78,7 @@ install_extra() {
     done
 
     echo "Installing '${name}' in '${CONTAINER}'..."
-    distrobox run --name "${CONTAINER}" -- bash "${script}"
+    distrobox enter "${CONTAINER}" -- bash "${script}"
     mark_installed "${name}"
     echo "  [${name}] done."
 }
