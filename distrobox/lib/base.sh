@@ -12,7 +12,7 @@ pacman -Syu --noconfirm
 
 pacman -S --noconfirm --needed git curl wget zsh unzip fzf btop
 
-chsh -s "$(which zsh)"
+chsh -s "$(command -v zsh)"
 
 if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
     RUNZSH=no CHSH=no KEEP_ZSHRC=yes \
