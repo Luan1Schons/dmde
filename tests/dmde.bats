@@ -13,7 +13,16 @@ setup() {
     mkdir -p "$REPO_ROOT/dotfiles/laravel"
     touch "$REPO_ROOT/dotfiles/laravel/.zshrc" "$REPO_ROOT/dotfiles/base.zshrc"
 
-    add_mock distrobox
+    # distrobox mock: list prints known containers, other subcommands log and exit 0
+    cat > "$MOCK_BIN/distrobox" << 'EOF'
+#!/usr/bin/env bash
+echo "distrobox $*" >> "$MOCK_CALLS_LOG"
+if [[ "$1" == "list" ]]; then
+    echo "dev-laravel"
+fi
+EOF
+    chmod +x "$MOCK_BIN/distrobox"
+
     add_mock pacman
     add_mock sudo
     add_mock curl
@@ -29,19 +38,21 @@ teardown() {
     rm -rf "$HOME"
 }
 
-@test "dmde: exits 1 with no arguments" {
+@test "dmde: shows help and exits 0 with no arguments" {
     run bash "$DMDE"
-    [ "$status" -eq 1 ]
+    [ "$status" -eq 0 ]
     [[ "$output" == *"Usage"* ]]
 }
 
-@test "dmde: help shows usage and exits 0" {
+@test "dmde: help shows all commands and exits 0" {
     run bash "$DMDE" help
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Usage"* ]]
     [[ "$output" == *"create"* ]]
-    [[ "$output" == *"install"* ]]
+    [[ "$output" == *"enter"* ]]
+    [[ "$output" == *"rm"* ]]
     [[ "$output" == *"list"* ]]
+    [[ "$output" == *"install"* ]]
+    [[ "$output" == *"extras"* ]]
 }
 
 @test "dmde: unknown command exits 1" {
@@ -50,8 +61,24 @@ teardown() {
     [[ "$output" == *"foobar"* ]]
 }
 
-@test "dmde: list shows available extras" {
+@test "dmde: list calls distrobox list" {
     run bash "$DMDE" list
+    [ "$status" -eq 0 ]
+    assert_called_with "distrobox list"
+}
+
+@test "dmde: enter calls distrobox enter" {
+    run bash "$DMDE" enter dev-laravel
+    assert_called_with "distrobox enter dev-laravel"
+}
+
+@test "dmde: rm calls distrobox rm" {
+    run bash "$DMDE" rm dev-laravel
+    assert_called_with "distrobox rm dev-laravel"
+}
+
+@test "dmde: extras shows available extras" {
+    run bash "$DMDE" extras
     [ "$status" -eq 0 ]
     [[ "$output" == *"brew"* ]]
     [[ "$output" == *"neovim"* ]]
@@ -65,16 +92,6 @@ teardown() {
 }
 
 @test "dmde: install dispatches to install.sh" {
-    # set up distrobox mock to return dev-laravel in list
-    cat > "$MOCK_BIN/distrobox" << 'EOF'
-#!/usr/bin/env bash
-echo "distrobox $*" >> "$MOCK_CALLS_LOG"
-if [[ "$1" == "list" ]]; then
-    echo "dev-laravel"
-fi
-EOF
-    chmod +x "$MOCK_BIN/distrobox"
-
     run bash "$DMDE" install dev-laravel brew
     [ "$status" -eq 0 ]
     assert_called_with "distrobox enter dev-laravel"

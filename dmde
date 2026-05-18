@@ -8,22 +8,29 @@ REPO_ROOT="$(cd "$(dirname "${SCRIPT_PATH}")" && pwd)"
 usage() {
     echo "Usage: dmde <command> [args...]"
     echo ""
-    echo "Commands:"
+    echo "Container commands:"
     echo "  create <stack>                     Create a new dev container"
+    echo "  enter <container>                  Enter a container"
+    echo "  rm <container>                     Remove a container"
+    echo "  list                               List containers"
+    echo ""
+    echo "Extras commands:"
     echo "  install <container> <extra> [...]  Install extras into a container"
-    echo "  list                               List available extras"
+    echo "  extras                             List available extras"
+    echo ""
     echo "  help                               Show this help"
     echo ""
     echo "Examples:"
     echo "  dmde create laravel"
-    echo "  dmde install python brew"
+    echo "  dmde enter dev-laravel"
     echo "  dmde list"
+    echo "  dmde install python brew"
+    echo "  dmde extras"
 }
 
 if [[ $# -eq 0 ]]; then
-    echo "ERROR: Missing command." >&2
-    usage >&2
-    exit 1
+    usage
+    exit 0
 fi
 
 COMMAND="$1"
@@ -33,10 +40,19 @@ case "${COMMAND}" in
     create)
         bash "${REPO_ROOT}/create.sh" "$@"
         ;;
+    enter)
+        distrobox enter "$@"
+        ;;
+    rm)
+        distrobox rm "$@"
+        ;;
+    list)
+        distrobox list "$@"
+        ;;
     install)
         bash "${REPO_ROOT}/install.sh" "$@"
         ;;
-    list)
+    extras)
         bash "${REPO_ROOT}/install.sh" list "$@"
         ;;
     help|--help|-h)
