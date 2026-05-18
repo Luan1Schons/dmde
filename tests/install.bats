@@ -81,3 +81,12 @@ teardown() {
     assert_called_with "extras/brew/install.sh"
     assert_called_with "extras/neovim/install.sh"
 }
+
+@test "install.sh: list shows all available extras with deps" {
+    run bash "$INSTALL_SH" list
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"brew"* ]]
+    [[ "$output" == *"neovim"* ]]
+    [[ "$output" == *"git"* ]]
+    [[ "$output" == *"depends:"* ]]
+}

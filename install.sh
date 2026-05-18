@@ -4,12 +4,45 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
-    local available
-    available="$(find "${REPO_ROOT}/extras" -mindepth 1 -maxdepth 1 -type d -printf '%f ' 2>/dev/null || true)"
     echo "Usage: $0 <container> <extra> [extra2 ...]"
-    echo "Available extras: ${available}"
+    echo "       $0 list"
+    echo ""
+    echo "Run '$0 list' to see all available extras."
     echo "Tip: container name can omit the 'dev-' prefix (e.g. 'python' resolves to 'dev-python')"
 }
+
+list_extras() {
+    echo "Available extras:"
+    local extra_dir name script deps_line deps_str DEPENDS
+    while IFS= read -r extra_dir; do
+        name="$(basename "${extra_dir}")"
+        script="${extra_dir}/install.sh"
+        deps_str=""
+        if [[ -f "${script}" ]]; then
+            deps_line="$(grep '^DEPENDS=' "${script}" | head -1)"
+            if [[ -n "${deps_line}" ]]; then
+                DEPENDS=()
+                # shellcheck disable=SC2154
+                eval "${deps_line}"
+                if [[ "${#DEPENDS[@]}" -gt 0 && -n "${DEPENDS[0]:-}" ]]; then
+                    deps_str="  (depends: ${DEPENDS[*]})"
+                fi
+            fi
+        fi
+        printf "  %-15s%s\n" "${name}" "${deps_str}"
+    done < <(find "${REPO_ROOT}/extras" -mindepth 1 -maxdepth 1 -type d | sort)
+}
+
+if [[ $# -eq 0 ]]; then
+    echo "ERROR: Missing arguments." >&2
+    usage >&2
+    exit 1
+fi
+
+if [[ "$1" == "list" ]]; then
+    list_extras
+    exit 0
+fi
 
 if [[ $# -lt 2 ]]; then
     echo "ERROR: Missing arguments." >&2
