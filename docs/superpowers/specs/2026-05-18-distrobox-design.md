@@ -187,6 +187,31 @@ git clone --depth 1 https://github.com/AstroNvim/template ~/.config/nvim
 
 ---
 
+## Shell Drop-in Configs (`~/.zshrc.d/`)
+
+Extras that need to modify the shell environment (PATH, aliases, completions) write a `.zsh` drop-in file to `~/.zshrc.d/` instead of modifying shared files. `dotfiles/base.zshrc` sources all `*.zsh` files in that directory at startup.
+
+**Lifecycle:**
+- `base.sh` creates `~/.zshrc.d/` during container setup
+- Each extra writes its own file: `~/.zshrc.d/<name>.zsh`
+- To disable an extra's shell config: remove its drop-in file
+
+**Convention for extras that need shell config:**
+```bash
+mkdir -p "${HOME}/.zshrc.d"
+cat > "${HOME}/.zshrc.d/<name>.zsh" << 'EOF'
+# shell config for <name>
+export PATH="..."
+EOF
+```
+
+**Examples:**
+- `extras/brew/install.sh` → creates `~/.zshrc.d/brew.zsh`
+- A future `extras/turso/install.sh` → creates `~/.zshrc.d/turso.zsh`
+- A future `extras/rust/install.sh` → creates `~/.zshrc.d/cargo.zsh`
+
+---
+
 ## Fluxo de Uso
 
 ```bash

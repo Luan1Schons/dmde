@@ -67,3 +67,9 @@ teardown() {
     [ -L "$HOME/.zshrc_base" ]
     [[ "$(readlink "$HOME/.zshrc_base")" == "$REPO_ROOT/dotfiles/base.zshrc" ]]
 }
+
+@test "base.sh: creates .zshrc.d directory" {
+    export STACK="laravel"
+    bash "$BASE_SH"
+    [ -d "$HOME/.zshrc.d" ]
+}

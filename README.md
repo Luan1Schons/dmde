@@ -34,6 +34,10 @@ Available stacks: `laravel`, `python`
     ./install.sh dev-laravel brew
     ./install.sh dev-laravel astronvim   # installs neovim first automatically
 
+## Shell config for extras
+
+Extras that modify the shell (PATH, aliases) write to `~/.zshrc.d/<name>.zsh`. These are sourced automatically by `base.zshrc` at startup. To disable an extra's shell config, delete its drop-in file.
+
 ## Adding a new stack
 
 1. Create `distrobox/<stack>/setup.sh` — export STACK, source base.sh, install tools

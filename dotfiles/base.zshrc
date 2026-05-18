@@ -99,4 +99,8 @@ source ~/.antigen/bundles/unixorn/warhol.plugin.zsh/warhol.plugin.zsh
 # p10k config
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-
+# Drop-in shell configs (added by extras via install.sh)
+for __zshrc_d in "${HOME}/.zshrc.d/"*.zsh; do
+    [[ -f "${__zshrc_d}" ]] && source "${__zshrc_d}"
+done
+unset __zshrc_d
