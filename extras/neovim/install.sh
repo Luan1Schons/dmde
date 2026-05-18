@@ -3,4 +3,4 @@ set -euo pipefail
 
 DEPENDS=()
 
-pacman -S --noconfirm --needed neovim
+sudo pacman -S --noconfirm --needed neovim

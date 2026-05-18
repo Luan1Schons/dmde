@@ -15,6 +15,7 @@ setup() {
     touch "$REPO_ROOT/dotfiles/base.zshrc"
 
     add_mock pacman
+    add_mock sudo
     add_mock curl
     add_mock chsh
     add_mock sh

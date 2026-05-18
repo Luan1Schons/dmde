@@ -8,11 +8,11 @@ fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
-pacman -Syu --noconfirm
+sudo pacman -Syu --noconfirm
 
-pacman -S --noconfirm --needed git curl wget zsh unzip fzf btop
+sudo pacman -S --noconfirm --needed git curl wget zsh unzip fzf btop
 
-chsh -s "$(command -v zsh)"
+sudo chsh -s "$(command -v zsh)" "$USER"
 
 if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
     RUNZSH=no CHSH=no KEEP_ZSHRC=yes \

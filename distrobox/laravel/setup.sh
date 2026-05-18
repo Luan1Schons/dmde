@@ -5,7 +5,7 @@ export STACK="laravel"
 # shellcheck source=../lib/base.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/base.sh"
 
-pacman -S --noconfirm --needed php php-fpm composer
+sudo pacman -S --noconfirm --needed php php-fpm composer
 
 NVM_VERSION="v0.39.7"
 if [[ ! -d "$HOME/.nvm" ]]; then
