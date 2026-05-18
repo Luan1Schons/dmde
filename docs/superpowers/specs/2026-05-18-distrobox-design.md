@@ -13,7 +13,8 @@ Repositório para criar ambientes de desenvolvimento isolados e reproduzíveis u
 
 ```
 distrobox-my-dev-environment/
-├── create.sh                        # Ponto de entrada: ./create.sh <stack>
+├── create.sh                        # Cria container: ./create.sh <stack>
+├── install.sh                       # Instala extras: ./install.sh <container> <extra>
 ├── distrobox/
 │   ├── lib/
 │   │   └── base.sh                  # Base compartilhada por todos os containers
@@ -21,6 +22,15 @@ distrobox-my-dev-environment/
 │   │   └── setup.sh                 # sources lib/base.sh + PHP, Composer, Node
 │   └── python/
 │       └── setup.sh                 # sources lib/base.sh + pyenv, pip, poetry
+├── extras/
+│   ├── brew/
+│   │   └── install.sh               # Instala Homebrew
+│   ├── neovim/
+│   │   └── install.sh               # pacman -S neovim + config base
+│   ├── astronvim/
+│   │   └── install.sh               # DEPENDS=(neovim); clona config AstroNvim
+│   └── lazyvim/
+│       └── install.sh               # DEPENDS=(neovim); clona config LazyVim
 ├── dotfiles/
 │   ├── base.zshrc                   # Config zsh base (p10k, antigen, plugins comuns)
 │   ├── laravel/
@@ -137,6 +147,46 @@ export PYENV_ROOT="$HOME/.pyenv"
 
 ---
 
+## Extras
+
+Extras são ferramentas opcionais instaláveis em containers já existentes. Inspirados no modelo PKGBUILD do Arch, cada extra declara suas dependências num array `DEPENDS`.
+
+### Estrutura de um extra
+
+```bash
+#!/usr/bin/env bash
+# extras/astronvim/install.sh
+DEPENDS=(neovim)
+
+# instalação...
+git clone --depth 1 https://github.com/AstroNvim/template ~/.config/nvim
+```
+
+### `install.sh` (raiz, roda no host)
+
+1. Valida que o container existe (`distrobox list`)
+2. Lê o array `DEPENDS` do extra
+3. Instala cada dependência recursivamente (verifica se já instalada antes de reinstalar)
+4. Instala o extra dentro do container via `distrobox run`
+
+**Uso:**
+```bash
+./install.sh dev-laravel brew          # instala Homebrew
+./install.sh dev-laravel astronvim     # instala neovim primeiro, depois AstroNvim
+./install.sh dev-laravel lazyvim       # instala neovim primeiro, depois LazyVim
+```
+
+### Extras disponíveis
+
+| Extra | Dependências | O que faz |
+|-------|-------------|-----------|
+| `brew` | — | Instala Homebrew |
+| `neovim` | — | `pacman -S neovim` + config mínima |
+| `astronvim` | `neovim` | Clona template AstroNvim em `~/.config/nvim` |
+| `lazyvim` | `neovim` | Clona starter LazyVim em `~/.config/nvim` |
+
+---
+
 ## Fluxo de Uso
 
 ```bash
@@ -150,6 +200,10 @@ cd ~/dev-env
 # 3. Entrar no container
 distrobox enter dev-laravel
 # → zsh com p10k + ambiente Laravel completo
+
+# 4. (Opcional) Instalar extras depois
+./install.sh dev-laravel astronvim
+# → resolve neovim como dep, instala AstroNvim
 ```
 
 ---
@@ -159,8 +213,9 @@ distrobox enter dev-laravel
 - Nome dos containers: `dev-<stack>` (ex: `dev-laravel`, `dev-python`)
 - Distro base: `archlinux:latest` para todos os stacks
 - Dotfiles: sempre via symlink (nunca copiados), aproveitando que o Distrobox monta o home do host
-- Cada `setup.sh` usa `set -euo pipefail` para falhar rápido em erros
+- Cada script usa `set -euo pipefail` para falhar rápido em erros
 - Adicionar novo stack: criar `distrobox/<stack>/setup.sh` e `dotfiles/<stack>/.zshrc`
+- Adicionar novo extra: criar `extras/<nome>/install.sh` com `DEPENDS=()` declarado no topo
 
 ---
 
@@ -170,3 +225,9 @@ Para adicionar, por exemplo, Rust:
 1. Criar `distrobox/rust/setup.sh` (source base.sh + instalar rustup)
 2. Criar `dotfiles/rust/.zshrc` (source ~/.zshrc_base + PATH do cargo)
 3. Rodar `./create.sh rust`
+
+## Adicionando Novos Extras
+
+Para adicionar, por exemplo, `tmux`:
+1. Criar `extras/tmux/install.sh` com `DEPENDS=()` e `pacman -S tmux`
+2. Rodar `./install.sh dev-laravel tmux`
