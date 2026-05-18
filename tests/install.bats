@@ -90,3 +90,11 @@ teardown() {
     [[ "$output" == *"git"* ]]
     [[ "$output" == *"depends:"* ]]
 }
+
+@test "install.sh: passes STACK env to extra script when marker exists" {
+    mkdir -p "$HOME/.local/share/dev-env/containers/dev-laravel"
+    echo "laravel" > "$HOME/.local/share/dev-env/containers/dev-laravel/stack"
+
+    bash "$INSTALL_SH" "dev-laravel" "neovim"
+    assert_called_with "STACK=laravel"
+}

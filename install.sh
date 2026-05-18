@@ -111,7 +111,14 @@ install_extra() {
     done
 
     echo "Installing '${name}' in '${CONTAINER}'..."
-    distrobox enter "${CONTAINER}" -- bash "${script}"
+    local stack_file="${HOME}/.local/share/dev-env/containers/${CONTAINER}/stack"
+    if [[ -f "${stack_file}" ]]; then
+        local stack
+        stack="$(cat "${stack_file}")"
+        distrobox enter "${CONTAINER}" -- env "STACK=${stack}" bash "${script}"
+    else
+        distrobox enter "${CONTAINER}" -- bash "${script}"
+    fi
     mark_installed "${name}"
     echo "  [${name}] done."
 }
