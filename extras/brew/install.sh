@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEPENDS=()
+DEPENDS=(git)
 
 if ! command -v brew &>/dev/null; then
+    # shellcheck disable=SC2312
     NONINTERACTIVE=1 bash -c \
         "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
