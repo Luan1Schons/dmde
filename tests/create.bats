@@ -8,11 +8,14 @@ CREATE_SH="$REPO_ROOT/create.sh"
 setup() {
     setup_mocks
     add_mock distrobox
+    export HOME
+    HOME="$(mktemp -d)"
     export REPO_ROOT
 }
 
 teardown() {
     teardown_mocks
+    rm -rf "$HOME"
 }
 
 @test "create.sh: exits 1 with no arguments" {
@@ -47,4 +50,16 @@ teardown() {
 @test "create.sh: defaults to dev-<stack> when no name given" {
     bash "$CREATE_SH" laravel
     assert_called_with "distrobox create --name dev-laravel --image archlinux:latest"
+}
+
+@test "create.sh: records stack in container marker file" {
+    bash "$CREATE_SH" laravel
+    [ -f "$HOME/.local/share/dev-env/containers/dev-laravel/stack" ]
+    [[ "$(cat "$HOME/.local/share/dev-env/containers/dev-laravel/stack")" == "laravel" ]]
+}
+
+@test "create.sh: records stack for custom-named container" {
+    bash "$CREATE_SH" laravel my-api
+    [ -f "$HOME/.local/share/dev-env/containers/my-api/stack" ]
+    [[ "$(cat "$HOME/.local/share/dev-env/containers/my-api/stack")" == "laravel" ]]
 }

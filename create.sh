@@ -38,4 +38,8 @@ distrobox create --name "${CONTAINER}" --image archlinux:latest
 echo "Running setup for '${STACK}'..."
 distrobox enter "${CONTAINER}" -- bash "${SETUP_SH}"
 
+STACK_MARKER_DIR="${HOME}/.local/share/dev-env/containers/${CONTAINER}"
+mkdir -p "${STACK_MARKER_DIR}"
+echo "${STACK}" > "${STACK_MARKER_DIR}/stack"
+
 echo "Done! Enter with: distrobox enter ${CONTAINER}"
