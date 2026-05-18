@@ -2,8 +2,10 @@ return {
   {
     "AstroNvim/astrocore",
     opts = {
-      mapleader = " ",
       options = {
+        g = {
+          mapleader = " ",
+        },
         opt = {
           relativenumber = true,
           number = true,
