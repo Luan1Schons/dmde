@@ -28,3 +28,6 @@ fi
 ln -sf "$REPO_ROOT/dotfiles/base.zshrc"    "$HOME/.zshrc_base"
 ln -sf "$REPO_ROOT/dotfiles/$STACK/.zshrc" "$HOME/.zshrc"
 mkdir -p "$HOME/.zshrc.d"
+
+mkdir -p "$HOME/.local/bin"
+ln -sf "$REPO_ROOT/dmde" "$HOME/.local/bin/dmde"

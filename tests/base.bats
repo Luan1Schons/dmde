@@ -74,3 +74,10 @@ teardown() {
     bash "$BASE_SH"
     [ -d "$HOME/.zshrc.d" ]
 }
+
+@test "base.sh: creates dmde symlink in ~/.local/bin" {
+    export STACK="laravel"
+    bash "$BASE_SH"
+    [ -L "$HOME/.local/bin/dmde" ]
+    [[ "$(readlink "$HOME/.local/bin/dmde")" == "$REPO_ROOT/dmde" ]]
+}
