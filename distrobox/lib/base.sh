@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -z "${STACK:-}" ]]; then
+    echo "ERROR: STACK env var is not set. Export STACK before sourcing base.sh." >&2
+    exit 1
+fi
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+pacman -Syu --noconfirm
+
+pacman -S --noconfirm --needed git curl wget zsh unzip fzf btop
+
+chsh -s "$(which zsh)"
+
+if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
+    RUNZSH=no CHSH=no KEEP_ZSHRC=yes \
+        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+fi
+
+if [[ ! -f "$HOME/antigen.zsh" ]]; then
+    curl -fsSL \
+        https://raw.githubusercontent.com/zsh-users/antigen/master/bin/antigen.zsh \
+        -o "$HOME/antigen.zsh"
+fi
+
+ln -sf "$REPO_ROOT/dotfiles/base.zshrc"    "$HOME/.zshrc_base"
+ln -sf "$REPO_ROOT/dotfiles/$STACK/.zshrc" "$HOME/.zshrc"
