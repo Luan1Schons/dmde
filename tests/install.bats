@@ -98,3 +98,8 @@ teardown() {
     bash "$INSTALL_SH" "dev-laravel" "neovim"
     assert_called_with "STACK=laravel"
 }
+
+@test "install.sh: derives STACK from container name when marker missing" {
+    bash "$INSTALL_SH" "dev-laravel" "neovim"
+    assert_called_with "STACK=laravel"
+}
