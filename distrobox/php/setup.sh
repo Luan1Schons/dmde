@@ -35,7 +35,9 @@ else
     _ZIP="--enable-zip"
 fi
 
-if ! phpenv versions 2>/dev/null | grep -qF "${PHP_VERSION}"; then
+PHP_BIN="$HOME/.phpenv/versions/${PHP_VERSION}/bin/php"
+
+if [[ ! -x "${PHP_BIN}" ]]; then
     export PHP_BUILD_CONFIGURE_OPTS="--enable-mbstring --enable-intl ${_ZIP} --with-curl --with-pdo-mysql --with-pdo-sqlite --enable-opcache --with-openssl --with-sodium ${_GD} --with-pdo-pgsql=shared --with-pgsql=shared"
     phpenv install "${PHP_VERSION}"
 fi
@@ -44,7 +46,6 @@ phpenv global "${PHP_VERSION}"
 phpenv rehash
 
 if [[ ! -f "$HOME/.local/bin/composer" ]]; then
-    PHP_BIN="$HOME/.phpenv/versions/${PHP_VERSION}/bin/php"
     curl -fsSL https://getcomposer.org/installer \
         | "${PHP_BIN}" -- --install-dir="$HOME/.local/bin" --filename=composer
 fi

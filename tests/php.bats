@@ -20,9 +20,24 @@ setup() {
     add_mock sh
     add_mock zsh
     add_mock git
-    add_mock phpenv
-    add_mock php
     add_mock which "0" "/usr/bin/zsh"
+
+    # Custom phpenv mock: when called with "install <version>", creates the PHP
+    # binary at the expected path so the Composer install step can run.
+    local calls_log="${MOCK_BIN}/calls.log"
+    local home_dir="${HOME}"
+    cat > "${MOCK_BIN}/phpenv" <<MOCK_EOF
+#!/usr/bin/env bash
+echo "phpenv \$*" >> "${calls_log}"
+if [[ "\$1" == "install" ]]; then
+    mkdir -p "${home_dir}/.phpenv/versions/\$2/bin"
+    printf '#!/usr/bin/env bash\necho "php \$*" >> "${calls_log}"\ncat > /dev/null\n' \
+        > "${home_dir}/.phpenv/versions/\$2/bin/php"
+    chmod +x "${home_dir}/.phpenv/versions/\$2/bin/php"
+fi
+exit 0
+MOCK_EOF
+    chmod +x "${MOCK_BIN}/phpenv"
 
     export REPO_ROOT
 }
