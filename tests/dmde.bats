@@ -124,3 +124,35 @@ teardown() {
     [[ "$output" == *"dev-laravel"* ]]
     [[ "$output" == *"brew"* ]]
 }
+
+@test "dmde: uninstall exits 1 with missing extra arg" {
+    run bash "$DMDE" uninstall dev-laravel
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Usage"* ]]
+}
+
+@test "dmde: uninstall exits 1 if extra is not installed" {
+    mkdir -p "$HOME/.local/share/dev-env/containers/dev-laravel"
+    echo "laravel" > "$HOME/.local/share/dev-env/containers/dev-laravel/stack"
+    run bash "$DMDE" uninstall dev-laravel brew
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"not installed"* ]]
+}
+
+@test "dmde: uninstall blocks if another installed extra depends on it" {
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/neovim"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/astronvim"
+    run bash "$DMDE" uninstall dev-laravel neovim
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"required by astronvim"* ]]
+}
+
+@test "dmde: uninstall removes marker and prints success" {
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
+    run bash "$DMDE" uninstall dev-laravel brew
+    [ "$status" -eq 0 ]
+    [[ ! -f "$HOME/.local/share/dev-env/extras/dev-laravel/brew" ]]
+    [[ "$output" == *"Uninstalled"* ]]
+}

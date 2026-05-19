@@ -16,6 +16,7 @@ usage() {
     echo ""
     echo "Extras commands:"
     echo "  install <container> <extra> [...]  Install extras into a container"
+    echo "  uninstall <container> <extra>      Uninstall an extra from a container"
     echo "  extras                             List available extras"
     echo "  status                             Show managed containers with stack and extras"
     echo ""
@@ -57,6 +58,59 @@ _dmde_status() {
     done
 }
 
+_dmde_uninstall() {
+    local container="$1"
+    local extra="$2"
+
+    local dl
+    dl="$(distrobox list 2>/dev/null)"
+    if ! printf '%s\n' "${dl}" | grep -qE "(^|[[:space:]])${container}([[:space:]]|$)"; then
+        if printf '%s\n' "${dl}" | grep -qE "(^|[[:space:]])dev-${container}([[:space:]]|$)"; then
+            container="dev-${container}"
+        else
+            echo "ERROR: Container '${container}' not found." >&2
+            return 1
+        fi
+    fi
+
+    local marker="${HOME}/.local/share/dev-env/extras/${container}/${extra}"
+    if [[ ! -f "${marker}" ]]; then
+        echo "ERROR: Extra '${extra}' is not installed in ${container}." >&2
+        return 1
+    fi
+
+    local extras_dir="${HOME}/.local/share/dev-env/extras/${container}"
+    local installed_marker installed_name installed_script deps_line dep
+    local DEPENDS=()
+    for installed_marker in "${extras_dir}"/*; do
+        [[ -f "${installed_marker}" ]] || continue
+        installed_name="$(basename "${installed_marker}")"
+        [[ "${installed_name}" == "${extra}" ]] && continue
+        installed_script="${REPO_ROOT}/extras/${installed_name}/install.sh"
+        if [[ -f "${installed_script}" ]]; then
+            deps_line="$(grep '^DEPENDS=' "${installed_script}" | head -1)"
+            if [[ -n "${deps_line}" ]]; then
+                DEPENDS=()
+                eval "${deps_line}"
+                for dep in "${DEPENDS[@]:-}"; do
+                    if [[ "${dep}" == "${extra}" ]]; then
+                        echo "ERROR: Cannot uninstall '${extra}': required by ${installed_name}." >&2
+                        return 1
+                    fi
+                done
+            fi
+        fi
+    done
+
+    local uninstall_script="${REPO_ROOT}/extras/${extra}/uninstall.sh"
+    if [[ -f "${uninstall_script}" ]]; then
+        distrobox enter "${container}" -- bash "${uninstall_script}"
+    fi
+
+    rm "${marker}"
+    echo "Uninstalled '${extra}' from '${container}'."
+}
+
 if [[ $# -eq 0 ]]; then
     usage
     exit 0
@@ -83,6 +137,14 @@ case "${COMMAND}" in
         ;;
     extras)
         bash "${REPO_ROOT}/install.sh" list "$@"
+        ;;
+    uninstall)
+        if [[ $# -lt 2 ]]; then
+            echo "ERROR: Usage: dmde uninstall <container> <extra>" >&2
+            usage >&2
+            exit 1
+        fi
+        _dmde_uninstall "$1" "$2"
         ;;
     status)
         _dmde_status
