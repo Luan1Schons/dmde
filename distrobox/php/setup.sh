@@ -38,6 +38,22 @@ fi
 PHP_BIN="$HOME/.phpenv/versions/${PHP_VERSION}/bin/php"
 
 if [[ ! -x "${PHP_BIN}" ]]; then
+    if [[ "${PHP_MAJOR}" -lt 8 ]] && ! command -v freetype-config &>/dev/null; then
+        # PHP 7.x configure requires freetype-config; modern Arch ships only
+        # pkg-config files. Create a thin wrapper so the build finds it.
+        mkdir -p "$HOME/.local/phpbuild-wrappers"
+        cat > "$HOME/.local/phpbuild-wrappers/freetype-config" <<'FTEOF'
+#!/usr/bin/env bash
+case "$1" in
+    --version) pkg-config --modversion freetype2 ;;
+    --cflags)  pkg-config --cflags freetype2 ;;
+    --libs)    pkg-config --libs freetype2 ;;
+    *)         pkg-config freetype2 "$@" ;;
+esac
+FTEOF
+        chmod +x "$HOME/.local/phpbuild-wrappers/freetype-config"
+        export PATH="$HOME/.local/phpbuild-wrappers:$PATH"
+    fi
     export PHP_BUILD_CONFIGURE_OPTS="--enable-mbstring --enable-intl ${_ZIP} --with-curl --with-pdo-mysql --with-pdo-sqlite --enable-opcache --with-openssl --with-sodium ${_GD} --with-pdo-pgsql=shared --with-pgsql=shared"
     phpenv install "${PHP_VERSION}"
 fi
