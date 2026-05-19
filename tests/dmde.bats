@@ -95,7 +95,7 @@ teardown() {
     run bash "$DMDE" install dev-laravel brew
     [ "$status" -eq 0 ]
     assert_called_with "distrobox enter dev-laravel"
-    assert_called_with "extras/brew/install.sh"
+    assert_called_with "extras/core/brew/install.sh"
 }
 
 @test "dmde: status with no managed containers prints message" {

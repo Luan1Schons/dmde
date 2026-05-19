@@ -3,7 +3,7 @@
 load helpers/mock
 
 REPO_ROOT="$(cd "$(dirname "$BATS_TEST_FILENAME")/.." && pwd)"
-INSTALL_SH="$REPO_ROOT/extras/astronvim/install.sh"
+INSTALL_SH="$REPO_ROOT/extras/editors/astronvim/install.sh"
 
 setup() {
     setup_mocks

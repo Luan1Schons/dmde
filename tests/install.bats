@@ -49,13 +49,13 @@ teardown() {
     run bash "$INSTALL_SH" "dev-laravel" "brew"
     [ "$status" -eq 0 ]
     assert_called_with "distrobox enter dev-laravel"
-    assert_called_with "extras/brew/install.sh"
+    assert_called_with "extras/core/brew/install.sh"
 }
 
 @test "install.sh: installs neovim dep before astronvim" {
     bash "$INSTALL_SH" "dev-laravel" "astronvim"
-    neovim_pos=$(grep -n "extras/neovim/install.sh" "$MOCK_CALLS_LOG" | head -1 | cut -d: -f1)
-    astro_pos=$(grep -n "extras/astronvim/install.sh" "$MOCK_CALLS_LOG" | head -1 | cut -d: -f1)
+    neovim_pos=$(grep -n "extras/core/neovim/install.sh" "$MOCK_CALLS_LOG" | head -1 | cut -d: -f1)
+    astro_pos=$(grep -n "extras/editors/astronvim/install.sh" "$MOCK_CALLS_LOG" | head -1 | cut -d: -f1)
     [ "$neovim_pos" -lt "$astro_pos" ]
 }
 
@@ -66,7 +66,7 @@ teardown() {
 
     bash "$INSTALL_SH" "dev-laravel" "astronvim"
 
-    run grep "extras/neovim/install.sh" "$MOCK_CALLS_LOG"
+    run grep "extras/core/neovim/install.sh" "$MOCK_CALLS_LOG"
     [ "$status" -ne 0 ]
 }
 
@@ -78,8 +78,8 @@ teardown() {
 
 @test "install.sh: installs multiple extras in one command" {
     bash "$INSTALL_SH" "dev-laravel" "brew" "neovim"
-    assert_called_with "extras/brew/install.sh"
-    assert_called_with "extras/neovim/install.sh"
+    assert_called_with "extras/core/brew/install.sh"
+    assert_called_with "extras/core/neovim/install.sh"
 }
 
 @test "install.sh: list shows all available extras with deps" {

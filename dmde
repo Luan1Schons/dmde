@@ -128,8 +128,8 @@ _dmde_uninstall() {
         [[ -f "${installed_marker}" ]] || continue
         installed_name="$(basename "${installed_marker}")"
         [[ "${installed_name}" == "${extra}" ]] && continue
-        installed_script="${REPO_ROOT}/extras/${installed_name}/install.sh"
-        if [[ -f "${installed_script}" ]]; then
+        installed_script="$(find "${REPO_ROOT}/extras" -mindepth 3 -maxdepth 3 -type f -name "install.sh" -path "*/${installed_name}/install.sh" | head -1)"
+        if [[ -n "${installed_script}" ]]; then
             deps_line="$(grep '^DEPENDS=' "${installed_script}" | head -1)"
             if [[ -n "${deps_line}" ]]; then
                 DEPENDS=()
@@ -144,8 +144,9 @@ _dmde_uninstall() {
         fi
     done
 
-    local uninstall_script="${REPO_ROOT}/extras/${extra}/uninstall.sh"
-    if [[ -f "${uninstall_script}" ]]; then
+    local uninstall_script
+    uninstall_script="$(find "${REPO_ROOT}/extras" -mindepth 3 -maxdepth 3 -type f -name "uninstall.sh" -path "*/${extra}/uninstall.sh" | head -1)"
+    if [[ -n "${uninstall_script}" ]]; then
         distrobox enter "${container}" -- bash "${uninstall_script}"
     fi
 

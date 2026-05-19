@@ -11,7 +11,7 @@ fi
 sudo pacman -S --noconfirm --needed base-devel
 
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
-REPO_ROOT="$(cd "$(dirname "${SCRIPT_PATH}")/../.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${SCRIPT_PATH}")/../../.." && pwd)"
 STACK_DIR="${REPO_ROOT}/dotfiles/astronvim/stacks/${STACK}"
 
 if [[ ! -d "${STACK_DIR}" ]]; then

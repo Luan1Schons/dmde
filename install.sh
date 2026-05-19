@@ -11,6 +11,11 @@ usage() {
     echo "Tip: container name can omit the 'dev-' prefix (e.g. 'python' resolves to 'dev-python')"
 }
 
+_find_extra_script() {
+    find "${REPO_ROOT}/extras" -mindepth 3 -maxdepth 3 -type f -name "install.sh" \
+        -path "*/${1}/install.sh" | head -1
+}
+
 list_extras() {
     echo "Available extras:"
     local extra_dir name script deps_line deps_str DEPENDS
@@ -30,7 +35,7 @@ list_extras() {
             fi
         fi
         printf "  %-15s%s\n" "${name}" "${deps_str}"
-    done < <(find "${REPO_ROOT}/extras" -mindepth 1 -maxdepth 1 -type d | sort)
+    done < <(find "${REPO_ROOT}/extras" -mindepth 2 -maxdepth 2 -type d | sort)
 }
 
 if [[ $# -eq 0 ]]; then
@@ -67,9 +72,9 @@ fi
 unset _dl
 
 for EXTRA in "${EXTRAS[@]}"; do
-    EXTRA_SCRIPT="${REPO_ROOT}/extras/${EXTRA}/install.sh"
-    if [[ ! -f "${EXTRA_SCRIPT}" ]]; then
-        echo "ERROR: Unknown extra '${EXTRA}'. No script at ${EXTRA_SCRIPT}." >&2
+    EXTRA_SCRIPT="$(_find_extra_script "${EXTRA}")"
+    if [[ -z "${EXTRA_SCRIPT}" ]]; then
+        echo "ERROR: Unknown extra '${EXTRA}'. Run: $0 list" >&2
         usage >&2
         exit 1
     fi
@@ -84,7 +89,8 @@ mark_installed() {
 
 install_extra() {
     local name="$1"
-    local script="${REPO_ROOT}/extras/${name}/install.sh"
+    local script
+    script="$(_find_extra_script "${name}")"
     local marker="${MARKER_DIR}/${name}"
 
     if [[ -f "${marker}" ]]; then
@@ -92,8 +98,8 @@ install_extra() {
         return 0
     fi
 
-    if [[ ! -f "${script}" ]]; then
-        echo "ERROR: Dependency '${name}' has no install script at ${script}." >&2
+    if [[ -z "${script}" ]]; then
+        echo "ERROR: Dependency '${name}' has no install script." >&2
         exit 1
     fi
 

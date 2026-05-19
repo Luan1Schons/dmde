@@ -210,14 +210,17 @@ distrobox-my-dev-environment/
 │       └── setup.sh            # Stack PHP (phpenv, PHP 8.3, Composer)
 │
 ├── extras/
-│   ├── git/install.sh
-│   ├── neovim/install.sh
-│   ├── brew/install.sh
-│   ├── astronvim/install.sh    # Isolamento via NVIM_APPNAME
-│   ├── lazyvim/install.sh
-│   ├── php-gd/install.sh
-│   ├── php-redis/install.sh
-│   └── php-pgsql/install.sh
+│   ├── core/
+│   │   ├── git/install.sh
+│   │   ├── neovim/install.sh
+│   │   └── brew/install.sh
+│   ├── editors/
+│   │   ├── astronvim/install.sh    # Isolamento via NVIM_APPNAME
+│   │   └── lazyvim/install.sh
+│   └── php/
+│       ├── php-gd/install.sh
+│       ├── php-redis/install.sh
+│       └── php-pgsql/install.sh
 │
 ├── dotfiles/
 │   ├── base.zshrc              # Config zsh compartilhada (carrega ~/.zshrc.d/*)

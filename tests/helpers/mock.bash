@@ -34,5 +34,5 @@ add_mock() {
 
 assert_called_with() {
     local pattern="$1"
-    grep -qF "${pattern}" "${MOCK_CALLS_LOG}"
+    grep -qF -- "${pattern}" "${MOCK_CALLS_LOG}"
 }
