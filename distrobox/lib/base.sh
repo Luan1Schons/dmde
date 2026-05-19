@@ -12,9 +12,11 @@ sudo pacman -Syu --noconfirm
 
 sudo pacman -S --noconfirm --needed git curl wget zsh unzip fzf btop
 
-ZSH_PATH="$(command -v zsh)"
-grep -qxF "${ZSH_PATH}" /etc/shells 2>/dev/null || echo "${ZSH_PATH}" | sudo tee -a /etc/shells > /dev/null
-sudo chsh -s "${ZSH_PATH}" "$USER"
+ZSH_PATH="$(command -v zsh 2>/dev/null || true)"
+if [[ -n "${ZSH_PATH}" ]]; then
+    grep -qxF "${ZSH_PATH}" /etc/shells 2>/dev/null || echo "${ZSH_PATH}" | sudo tee -a /etc/shells > /dev/null
+    sudo chsh -s "${ZSH_PATH}" "$USER"
+fi
 
 if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
     RUNZSH=no CHSH=no KEEP_ZSHRC=yes \

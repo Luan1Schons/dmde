@@ -19,6 +19,7 @@ setup() {
     add_mock curl
     add_mock chsh
     add_mock sh
+    add_mock zsh
     add_mock which "0" "/usr/bin/zsh"
 
     export REPO_ROOT
