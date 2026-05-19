@@ -54,6 +54,11 @@ esac
 FTEOF
         sudo install -m 755 /tmp/freetype-config /usr/local/bin/freetype-config
     fi
+    if [[ "${PHP_MAJOR}" -lt 8 ]]; then
+        # GCC 14+ treats incompatible function-pointer types as hard errors.
+        # PHP 7.x source (bundled GD, ext/xmlrpc) has several such patterns.
+        export CFLAGS="${CFLAGS:-} -Wno-incompatible-pointer-types -Wno-implicit-function-declaration -Wno-int-conversion"
+    fi
     export PHP_BUILD_CONFIGURE_OPTS="--enable-mbstring --enable-intl ${_ZIP} --with-curl --with-pdo-mysql --with-pdo-sqlite --enable-opcache --with-openssl --with-sodium ${_GD} --with-pdo-pgsql=shared --with-pgsql=shared"
     phpenv install "${PHP_VERSION}"
 fi
