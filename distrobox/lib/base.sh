@@ -31,3 +31,5 @@ mkdir -p "$HOME/.zshrc.d"
 
 mkdir -p "$HOME/.local/bin"
 ln -sf "$REPO_ROOT/dmde" "$HOME/.local/bin/dmde"
+mkdir -p "$HOME/.zsh/completions"
+ln -sf "$REPO_ROOT/dotfiles/zsh/_dmde" "$HOME/.zsh/completions/_dmde"

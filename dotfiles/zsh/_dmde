@@ -1,0 +1,103 @@
+#compdef dmde
+
+_dmde_repo_root() {
+    local dmde_path
+    dmde_path="$(command -v dmde 2>/dev/null)" || return 1
+    dmde_path="$(readlink -f "${dmde_path}")"
+    dirname "${dmde_path}"
+}
+
+_dmde_managed_containers() {
+    local dev_env_dir="${HOME}/.local/share/dev-env/containers"
+    local containers=()
+    local stack_file
+    for stack_file in "${dev_env_dir}"/*/stack; do
+        [[ -f "${stack_file}" ]] && containers+=("$(basename "$(dirname "${stack_file}")")")
+    done
+    compadd -a containers
+}
+
+_dmde_available_extras() {
+    local repo_root d
+    repo_root="$(_dmde_repo_root)" || return
+    local extras=()
+    for d in "${repo_root}/extras"/*/; do
+        [[ -d "${d}" ]] && extras+=("$(basename "${d}")")
+    done
+    compadd -a extras
+}
+
+_dmde_installed_extras() {
+    local container="$1"
+    local extras_dir="${HOME}/.local/share/dev-env/extras/${container}"
+    if [[ ! -d "${extras_dir}" ]]; then
+        extras_dir="${HOME}/.local/share/dev-env/extras/dev-${container}"
+    fi
+    local extras=() f
+    for f in "${extras_dir}"/*; do
+        [[ -f "${f}" ]] && extras+=("$(basename "${f}")")
+    done
+    compadd -a extras
+}
+
+_dmde_stacks() {
+    local repo_root d
+    repo_root="$(_dmde_repo_root)" || return
+    local stacks=()
+    for d in "${repo_root}/distrobox"/*/; do
+        local name
+        name="$(basename "${d}")"
+        [[ "${name}" != "lib" ]] && stacks+=("${name}")
+    done
+    compadd -a stacks
+}
+
+_dmde() {
+    local state
+    _arguments \
+        '1: :->command' \
+        '*: :->args'
+
+    case $state in
+        command)
+            local commands=(
+                'create:Create a new dev container'
+                'enter:Enter a container'
+                'rm:Remove a container'
+                'list:List containers'
+                'install:Install extras into a container'
+                'uninstall:Uninstall an extra from a container'
+                'extras:List available extras'
+                'status:Show managed containers with stack and extras'
+                'help:Show help'
+            )
+            _describe 'command' commands
+            ;;
+        args)
+            case $words[2] in
+                create)
+                    [[ $CURRENT -eq 3 ]] && _dmde_stacks
+                    ;;
+                enter|rm)
+                    _dmde_managed_containers
+                    ;;
+                install)
+                    if [[ $CURRENT -eq 3 ]]; then
+                        _dmde_managed_containers
+                    elif [[ $CURRENT -ge 4 ]]; then
+                        _dmde_available_extras
+                    fi
+                    ;;
+                uninstall)
+                    if [[ $CURRENT -eq 3 ]]; then
+                        _dmde_managed_containers
+                    elif [[ $CURRENT -eq 4 ]]; then
+                        _dmde_installed_extras "$words[3]"
+                    fi
+                    ;;
+            esac
+            ;;
+    esac
+}
+
+_dmde "$@"

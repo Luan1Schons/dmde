@@ -47,6 +47,7 @@ if command -v docker >/dev/null 2>&1; then
   plugins+=(docker)
 fi
 
+fpath=(~/.zsh/completions $fpath)
 source $ZSH/oh-my-zsh.sh
 
 # Antigen — apenas plugins externos (OMZ já carregado acima)
