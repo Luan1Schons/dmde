@@ -44,6 +44,7 @@ phpenv global "${PHP_VERSION}"
 phpenv rehash
 
 if [[ ! -f "$HOME/.local/bin/composer" ]]; then
+    PHP_BIN="$HOME/.phpenv/versions/${PHP_VERSION}/bin/php"
     curl -fsSL https://getcomposer.org/installer \
-        | php -- --install-dir="$HOME/.local/bin" --filename=composer
+        | "${PHP_BIN}" -- --install-dir="$HOME/.local/bin" --filename=composer
 fi
