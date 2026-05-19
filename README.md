@@ -1,6 +1,48 @@
 # distrobox-my-dev-environment
 
-Highly productive development environment with a fast, reproducible setup focused on performance, developer experience, and portability.
+Um ambiente de desenvolvimento pessoal, reproduzível e portátil — construído sobre [Distrobox](https://distrobox.it/) e containers Arch Linux.
+
+## O que é isso?
+
+Quando você trabalha em vários projetos, com stacks diferentes (PHP, Python, Node…), é comum acabar com um sistema cheio de versões conflitantes, configs acumuladas e ferramentas que "funcionam na minha máquina". Este projeto resolve isso isolando cada stack em um container, mas sem abrir mão da experiência de terminal que você já tem no host.
+
+**A ideia não é substituir o Docker.** Docker é para rodar aplicações e serviços — bancos de dados, APIs, filas. Este projeto resolve um problema diferente: o ambiente onde você **programa**. O editor, o terminal, os plugins, as ferramentas de linha de comando — tudo isso vive aqui, isolado por stack e reproduzível em qualquer máquina.
+
+### O que você ganha
+
+- **Reprodutibilidade** — um único comando recria do zero o mesmo ambiente com as mesmas versões, configs e plugins que você usa no dia a dia
+- **Isolamento sem fricção** — cada stack tem seu próprio container, mas compartilha o `$HOME` com o host, então seus arquivos, histórico de shell e dotfiles estão acessíveis naturalmente
+- **Neovim por stack** — o extra `astronvim` usa `NVIM_APPNAME` para dar a cada container sua própria config do AstroNvim com os language servers e plugins certos para aquela linguagem, sem conflito entre stacks
+- **Shell idêntico ao host** — oh-my-zsh, antigen, powerlevel10k, fzf, todos os plugins que você já usa no host funcionam dentro do container sem configuração adicional
+
+### Exemplos de uso
+
+**Você vai trabalhar em um projeto Laravel:**
+```bash
+dmde create laravel          # Arch + PHP + Composer + nvm, pronto em minutos
+dmde install dev-laravel astronvim   # AstroNvim com LSPs de PHP, Blade e TypeScript
+dmde enter dev-laravel       # ambiente completo, editor configurado, shell familiar
+```
+
+**Você vai trabalhar em um projeto Python:**
+```bash
+dmde create python           # Arch + pyenv + poetry
+dmde install dev-python astronvim   # AstroNvim com LSP de Python
+dmde enter dev-python
+```
+
+**Você muda de máquina:**
+```bash
+git clone <este-repo>
+dmde create laravel && dmde install dev-laravel astronvim
+# ambiente idêntico ao anterior em poucos minutos
+```
+
+**Você quer começar do zero num stack específico:**
+```bash
+dmde rm dev-laravel          # remove container e limpa todo o tracking
+dmde create laravel          # recria limpo
+```
 
 ## Requirements
 
