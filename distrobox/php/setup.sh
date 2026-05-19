@@ -7,7 +7,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/base.sh"
 
 sudo pacman -S --noconfirm --needed \
     base-devel autoconf bison re2c \
-    libxml2 openssl zlib bzip2 readline \
+    libxml2 libxslt openssl zlib bzip2 readline \
     libpng libjpeg-turbo libwebp freetype2 libzip \
     oniguruma curl sqlite icu libsodium postgresql-libs tidy
 
