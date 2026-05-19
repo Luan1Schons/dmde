@@ -12,6 +12,9 @@ setup() {
     export REPO_ROOT
     export STACK="laravel"
 
+    add_mock sudo
+    add_mock pacman
+
     mkdir -p "$REPO_ROOT/dotfiles/astronvim/base/lua/plugins"
     touch "$REPO_ROOT/dotfiles/astronvim/base/init.lua"
     touch "$REPO_ROOT/dotfiles/astronvim/base/lua/lazy_setup.lua"
