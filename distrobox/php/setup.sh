@@ -9,7 +9,7 @@ sudo pacman -S --noconfirm --needed \
     base-devel autoconf bison re2c \
     libxml2 openssl zlib bzip2 readline \
     libpng libjpeg-turbo libwebp freetype2 libzip \
-    oniguruma curl sqlite icu libsodium postgresql-libs
+    oniguruma curl sqlite icu libsodium postgresql-libs tidy
 
 if [[ ! -d "$HOME/.phpenv" ]]; then
     git clone https://github.com/phpenv/phpenv.git "$HOME/.phpenv"
@@ -24,24 +24,20 @@ export PATH="$HOME/.phpenv/bin:$HOME/.phpenv/shims:$PATH"
 
 PHP_VERSION="${PHP_VERSION:-8.3.21}"
 
+PHP_MAJOR="${PHP_VERSION%%.*}"
+
+# GD e zip usam flags diferentes entre PHP 7.x e 8.x
+if [[ "${PHP_MAJOR}" -ge 8 ]]; then
+    _GD="--enable-gd=shared --with-jpeg --with-webp --with-freetype"
+    _ZIP="--with-zip"
+else
+    _GD="--with-gd=shared --with-jpeg-dir=/usr --with-webp-dir=/usr --with-freetype-dir=/usr"
+    _ZIP="--enable-zip"
+fi
+
 if ! phpenv versions 2>/dev/null | grep -qF "${PHP_VERSION}"; then
-    PHP_BUILD_CONFIGURE_OPTS="\
-        --enable-mbstring \
-        --enable-intl \
-        --with-zip \
-        --with-curl \
-        --with-pdo-mysql \
-        --with-pdo-sqlite \
-        --enable-opcache \
-        --with-openssl \
-        --with-sodium \
-        --enable-gd=shared \
-        --with-jpeg \
-        --with-webp \
-        --with-freetype \
-        --with-pdo-pgsql=shared \
-        --with-pgsql=shared" \
-        phpenv install "${PHP_VERSION}"
+    export PHP_BUILD_CONFIGURE_OPTS="--enable-mbstring --enable-intl ${_ZIP} --with-curl --with-pdo-mysql --with-pdo-sqlite --enable-opcache --with-openssl --with-sodium ${_GD} --with-pdo-pgsql=shared --with-pgsql=shared"
+    phpenv install "${PHP_VERSION}"
 fi
 
 phpenv global "${PHP_VERSION}"
