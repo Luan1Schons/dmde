@@ -1,5 +1,9 @@
 # distrobox-my-dev-environment
 
+<p align="center">
+  <img src="assets/img/logo-repo.png" alt="distrobox-my-dev-environment" width="300"/>
+</p>
+
 Minha lib pessoal para manter o mesmo padrão de desenvolvimento em todos os meus ambientes e equipamentos.
 
 ---
