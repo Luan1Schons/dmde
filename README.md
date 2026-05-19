@@ -1,46 +1,47 @@
 # distrobox-my-dev-environment
 
-Um ambiente de desenvolvimento pessoal, reproduzível e portátil — construído sobre [Distrobox](https://distrobox.it/) e containers Arch Linux.
+Minha lib pessoal para manter o mesmo padrão de desenvolvimento em todos os meus ambientes e equipamentos.
 
-## O que é isso?
+---
 
-Quando você trabalha em vários projetos, com stacks diferentes (PHP, Python, Node…), é comum acabar com um sistema cheio de versões conflitantes, configs acumuladas e ferramentas que "funcionam na minha máquina". Este projeto resolve isso isolando cada stack em um container, mas sem abrir mão da experiência de terminal que você já tem no host.
+Eu trabalho em vários projetos com stacks diferentes — Laravel, Python, Node — e sempre tive o mesmo problema: trocar de máquina ou reinstalar o sistema significava horas reconfigurando editor, plugins, LSPs, ferramentas de terminal. Cada ambiente ficava ligeiramente diferente do anterior. Às vezes algo que funcionava num lugar quebrava em outro.
 
-**A ideia não é substituir o Docker.** Docker é para rodar aplicações e serviços — bancos de dados, APIs, filas. Este projeto resolve um problema diferente: o ambiente onde você **programa**. O editor, o terminal, os plugins, as ferramentas de linha de comando — tudo isso vive aqui, isolado por stack e reproduzível em qualquer máquina.
+Criei essa lib para resolver isso de vez.
 
-### O que você ganha
+A ideia é simples: cada stack vive num container Arch Linux isolado, criado com um único comando, com tudo que eu uso no dia a dia já configurado — zsh, oh-my-zsh, AstroNvim com os LSPs certos para a linguagem, Homebrew, fzf, btop. O container compartilha o `$HOME` com o host, então meus arquivos e histórico de shell estão lá naturalmente.
 
-- **Reprodutibilidade** — um único comando recria do zero o mesmo ambiente com as mesmas versões, configs e plugins que você usa no dia a dia
-- **Isolamento sem fricção** — cada stack tem seu próprio container, mas compartilha o `$HOME` com o host, então seus arquivos, histórico de shell e dotfiles estão acessíveis naturalmente
-- **Neovim por stack** — o extra `astronvim` usa `NVIM_APPNAME` para dar a cada container sua própria config do AstroNvim com os language servers e plugins certos para aquela linguagem, sem conflito entre stacks
-- **Shell idêntico ao host** — oh-my-zsh, antigen, powerlevel10k, fzf, todos os plugins que você já usa no host funcionam dentro do container sem configuração adicional
+**Não é substituto do Docker.** Docker roda serviços — banco, API, fila. Isso aqui é o ambiente onde eu *programo*. São coisas diferentes.
 
-### Exemplos de uso
+Se você tem o mesmo problema, sinta-se à vontade para usar e contribuir.
 
-**Você vai trabalhar em um projeto Laravel:**
+---
+
+### Na prática
+
+**Novo equipamento ou reinstalação do sistema:**
 ```bash
-dmde create laravel                  # Arch + PHP + Composer + nvm, pronto em minutos
-dmde install dev-laravel astronvim   # AstroNvim com LSPs de PHP, Blade e TypeScript
-dmde enter dev-laravel               # ambiente completo, editor configurado, shell familiar
+git clone https://github.com/Luan1Schons/distrobox-my-dev-environment.git
+dmde create laravel && dmde install dev-laravel astronvim
+# ambiente idêntico ao anterior em minutos
 ```
 
-**Você vai trabalhar em um projeto Python:**
+**Começar a trabalhar num projeto Laravel:**
+```bash
+dmde create laravel                  # Arch + PHP + Composer + nvm
+dmde install dev-laravel astronvim   # AstroNvim com LSPs de PHP, Blade e TypeScript
+dmde enter dev-laravel
+```
+
+**Começar a trabalhar num projeto Python:**
 ```bash
 dmde create python                   # Arch + pyenv + poetry
 dmde install dev-python astronvim    # AstroNvim com LSP de Python
 dmde enter dev-python
 ```
 
-**Você muda de máquina:**
+**Recriar um ambiente do zero:**
 ```bash
-git clone <este-repo>
-dmde create laravel && dmde install dev-laravel astronvim
-# ambiente idêntico ao anterior em poucos minutos
-```
-
-**Você quer recomeçar do zero num stack específico:**
-```bash
-dmde rm dev-laravel     # remove o container e limpa todo o tracking
+dmde rm dev-laravel     # remove container e limpa todo o tracking
 dmde create laravel     # recria limpo
 ```
 
