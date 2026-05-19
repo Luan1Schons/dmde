@@ -143,6 +143,28 @@ dmde create laravel meu-projeto   # → meu-projeto (nome customizado, stack lar
 dmde create python
 ```
 
+### Versões customizadas
+
+A versão padrão de cada stack pode ser substituída via variável de ambiente no momento da criação. Útil para manter múltiplas versões em paralelo.
+
+**PHP** (padrão: 8.3.21):
+```bash
+PHP_VERSION=7.3.33 dmde create php            # PHP 7.3 em dev-php
+PHP_VERSION=8.1.31 dmde create php dev-php81  # PHP 8.1 num container separado
+```
+
+**Python** (padrão: 3.12.10):
+```bash
+PYTHON_VERSION=3.9.21 dmde create python             # Python 3.9 em dev-python
+PYTHON_VERSION=3.9.21 dmde create python dev-py39    # Python 3.9 num container separado
+```
+
+Para listar todas as versões disponíveis, dentro de um container com a stack instalada:
+```bash
+pyenv install --list    # versões Python disponíveis
+phpenv install --list   # versões PHP disponíveis
+```
+
 ### Entrando em um container
 
 ```bash

@@ -18,6 +18,7 @@ setup() {
     add_mock curl
     add_mock chsh
     add_mock sh
+    add_mock pyenv
     add_mock which "0" "/usr/bin/zsh"
 
     export REPO_ROOT
@@ -41,4 +42,14 @@ teardown() {
 @test "python/setup.sh: installs python-poetry" {
     bash "$SETUP_SH"
     assert_called_with "python-poetry"
+}
+
+@test "python/setup.sh: installs python version via pyenv" {
+    bash "$SETUP_SH"
+    assert_called_with "pyenv install"
+}
+
+@test "python/setup.sh: sets global python version" {
+    bash "$SETUP_SH"
+    assert_called_with "pyenv global"
 }
