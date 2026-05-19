@@ -60,7 +60,7 @@ FTEOF
         # "unspecified arguments" — a C89/C99/C17 semantic that C23 dropped.
         # Forcing gnu17 restores the old () behaviour and fixes the
         # "too many arguments to function" hard errors in GD and xmlrpc.
-        export CFLAGS="${CFLAGS:-} -std=gnu17 -Wno-incompatible-pointer-types -Wno-implicit-function-declaration -Wno-int-conversion"
+        export CFLAGS="${CFLAGS:-} -std=gnu17 -Wno-incompatible-pointer-types -Wno-implicit-function-declaration -Wno-int-conversion -Wno-discarded-qualifiers"
     fi
     export PHP_BUILD_CONFIGURE_OPTS="--enable-mbstring --enable-intl ${_ZIP} --with-curl --with-pdo-mysql --with-pdo-sqlite --enable-opcache --with-openssl --with-sodium ${_GD} --with-pdo-pgsql=shared --with-pgsql=shared"
     phpenv install "${PHP_VERSION}"
