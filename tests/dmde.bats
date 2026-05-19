@@ -156,3 +156,36 @@ teardown() {
     [[ ! -f "$HOME/.local/share/dev-env/extras/dev-laravel/brew" ]]
     [[ "$output" == *"Uninstalled"* ]]
 }
+
+@test "dmde: rm cleans up container and extras tracking dirs" {
+    mkdir -p "$HOME/.local/share/dev-env/containers/dev-laravel"
+    echo "laravel" > "$HOME/.local/share/dev-env/containers/dev-laravel/stack"
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
+    run bash "$DMDE" rm dev-laravel
+    [ "$status" -eq 0 ]
+    [[ ! -d "$HOME/.local/share/dev-env/containers/dev-laravel" ]]
+    [[ ! -d "$HOME/.local/share/dev-env/extras/dev-laravel" ]]
+}
+
+@test "dmde: rm removes drop-in when no other container uses the extra" {
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
+    mkdir -p "$HOME/.zshrc.d"
+    touch "$HOME/.zshrc.d/brew.zsh"
+    run bash "$DMDE" rm dev-laravel
+    [ "$status" -eq 0 ]
+    [[ ! -f "$HOME/.zshrc.d/brew.zsh" ]]
+}
+
+@test "dmde: rm keeps drop-in when another container uses the same extra" {
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-python"
+    touch "$HOME/.local/share/dev-env/extras/dev-python/brew"
+    mkdir -p "$HOME/.zshrc.d"
+    touch "$HOME/.zshrc.d/brew.zsh"
+    run bash "$DMDE" rm dev-laravel
+    [ "$status" -eq 0 ]
+    [[ -f "$HOME/.zshrc.d/brew.zsh" ]]
+}

@@ -31,6 +31,48 @@ usage() {
     echo "  dmde extras"
 }
 
+_dmde_rm() {
+    local container="$1"
+    shift
+
+    distrobox rm "${container}" "$@"
+
+    # Resolve tracking name (may differ if dev- prefix was used)
+    local tracking_name="${container}"
+    if [[ ! -d "${HOME}/.local/share/dev-env/containers/${container}" ]] && \
+       [[ -d "${HOME}/.local/share/dev-env/containers/dev-${container}" ]]; then
+        tracking_name="dev-${container}"
+    fi
+
+    local extras_dir="${HOME}/.local/share/dev-env/extras/${tracking_name}"
+    local container_dir="${HOME}/.local/share/dev-env/containers/${tracking_name}"
+
+    # Remove drop-ins only for extras no other container uses
+    if [[ -d "${extras_dir}" ]]; then
+        local extra_marker extra_name other_dir other_container other_has_it
+        for extra_marker in "${extras_dir}"/*; do
+            [[ -f "${extra_marker}" ]] || continue
+            extra_name="$(basename "${extra_marker}")"
+            other_has_it=false
+            for other_dir in "${HOME}/.local/share/dev-env/extras"/*/; do
+                [[ -d "${other_dir}" ]] || continue
+                other_container="$(basename "${other_dir}")"
+                [[ "${other_container}" == "${tracking_name}" ]] && continue
+                if [[ -f "${other_dir}/${extra_name}" ]]; then
+                    other_has_it=true
+                    break
+                fi
+            done
+            if [[ "${other_has_it}" == false ]]; then
+                rm -f "${HOME}/.zshrc.d/${extra_name}.zsh"
+            fi
+        done
+        rm -rf "${extras_dir}"
+    fi
+
+    rm -rf "${container_dir}"
+}
+
 _dmde_status() {
     local dev_env_dir="${HOME}/.local/share/dev-env/containers"
     if [[ ! -d "${dev_env_dir}" ]] || [[ -z "$(ls -A "${dev_env_dir}" 2>/dev/null)" ]]; then
@@ -127,7 +169,11 @@ case "${COMMAND}" in
         distrobox enter "$@"
         ;;
     rm)
-        distrobox rm "$@"
+        if [[ $# -lt 1 ]]; then
+            echo "ERROR: Usage: dmde rm <container>" >&2
+            exit 1
+        fi
+        _dmde_rm "$@"
         ;;
     list)
         distrobox list "$@"
