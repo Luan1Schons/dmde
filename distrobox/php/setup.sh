@@ -39,10 +39,11 @@ PHP_BIN="$HOME/.phpenv/versions/${PHP_VERSION}/bin/php"
 
 if [[ ! -x "${PHP_BIN}" ]]; then
     if [[ "${PHP_MAJOR}" -lt 8 ]] && ! command -v freetype-config &>/dev/null; then
-        # PHP 7.x configure requires freetype-config; modern Arch ships only
-        # pkg-config files. Create a thin wrapper so the build finds it.
-        mkdir -p "$HOME/.local/phpbuild-wrappers"
-        cat > "$HOME/.local/phpbuild-wrappers/freetype-config" <<'FTEOF'
+        # PHP 7.x configure's AC_PATH_PROG searches a hardcoded dir list
+        # (/usr/local/bin /usr/bin), not $PATH. Modern Arch dropped the
+        # freetype-config script from freetype2 — install a pkg-config wrapper
+        # into /usr/local/bin so configure finds it.
+        cat > /tmp/freetype-config <<'FTEOF'
 #!/usr/bin/env bash
 case "$1" in
     --version) pkg-config --modversion freetype2 ;;
@@ -51,8 +52,7 @@ case "$1" in
     *)         pkg-config freetype2 "$@" ;;
 esac
 FTEOF
-        chmod +x "$HOME/.local/phpbuild-wrappers/freetype-config"
-        export PATH="$HOME/.local/phpbuild-wrappers:$PATH"
+        sudo install -m 755 /tmp/freetype-config /usr/local/bin/freetype-config
     fi
     export PHP_BUILD_CONFIGURE_OPTS="--enable-mbstring --enable-intl ${_ZIP} --with-curl --with-pdo-mysql --with-pdo-sqlite --enable-opcache --with-openssl --with-sodium ${_GD} --with-pdo-pgsql=shared --with-pgsql=shared"
     phpenv install "${PHP_VERSION}"
