@@ -7,9 +7,10 @@ export PHPENV_ROOT="$HOME/.phpenv"
 export PATH="$HOME/.local/bin:$PATH"
 
 _phpenv_load() {
-  unset -f phpenv php composer
+  unset -f phpenv php composer pecl
   eval "$(phpenv init -)"
 }
 phpenv()   { _phpenv_load; phpenv   "$@"; }
 php()      { _phpenv_load; php      "$@"; }
 composer() { _phpenv_load; composer "$@"; }
+pecl()     { _phpenv_load; pecl     "$@"; }

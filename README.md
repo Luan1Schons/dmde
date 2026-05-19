@@ -239,6 +239,7 @@ distrobox-my-dev-environment/
     ├── dmde.bats
     ├── astronvim.bats
     ├── laravel.bats
+    ├── php.bats
     └── python.bats
 ```
 

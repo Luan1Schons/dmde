@@ -32,15 +32,15 @@ if ! phpenv versions 2>/dev/null | grep -qF "${PHP_VERSION}"; then
         --with-curl \
         --with-pdo-mysql \
         --with-pdo-sqlite \
-        --with-pdo-pgsql \
-        --with-pgsql \
         --enable-opcache \
         --with-openssl \
         --with-sodium \
-        --enable-gd \
+        --enable-gd=shared \
         --with-jpeg \
         --with-webp \
-        --with-freetype" \
+        --with-freetype \
+        --with-pdo-pgsql=shared \
+        --with-pgsql=shared" \
         phpenv install "${PHP_VERSION}"
 fi
 
