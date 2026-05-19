@@ -17,6 +17,7 @@ usage() {
     echo "Extras commands:"
     echo "  install <container> <extra> [...]  Install extras into a container"
     echo "  extras                             List available extras"
+    echo "  status                             Show managed containers with stack and extras"
     echo ""
     echo "  help                               Show this help"
     echo ""
@@ -27,6 +28,33 @@ usage() {
     echo "  dmde list"
     echo "  dmde install python brew"
     echo "  dmde extras"
+}
+
+_dmde_status() {
+    local dev_env_dir="${HOME}/.local/share/dev-env/containers"
+    if [[ ! -d "${dev_env_dir}" ]] || [[ -z "$(ls -A "${dev_env_dir}" 2>/dev/null)" ]]; then
+        echo "No managed containers found."
+        return 0
+    fi
+    printf "%-20s %-12s %s\n" "CONTAINER" "STACK" "EXTRAS"
+    local stack_file container stack extras_dir extra_list extras f
+    for stack_file in "${dev_env_dir}"/*/stack; do
+        [[ -f "${stack_file}" ]] || continue
+        container="$(basename "$(dirname "${stack_file}")")"
+        stack="$(cat "${stack_file}")"
+        extras_dir="${HOME}/.local/share/dev-env/extras/${container}"
+        extras="—"
+        if [[ -d "${extras_dir}" ]]; then
+            extra_list=()
+            for f in "${extras_dir}"/*; do
+                [[ -f "${f}" ]] && extra_list+=("$(basename "${f}")")
+            done
+            if [[ "${#extra_list[@]}" -gt 0 ]]; then
+                extras="$(IFS=', '; echo "${extra_list[*]}")"
+            fi
+        fi
+        printf "%-20s %-12s %s\n" "${container}" "${stack}" "${extras}"
+    done
 }
 
 if [[ $# -eq 0 ]]; then
@@ -55,6 +83,9 @@ case "${COMMAND}" in
         ;;
     extras)
         bash "${REPO_ROOT}/install.sh" list "$@"
+        ;;
+    status)
+        _dmde_status
         ;;
     help|--help|-h)
         usage

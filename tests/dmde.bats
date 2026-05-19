@@ -97,3 +97,30 @@ teardown() {
     assert_called_with "distrobox enter dev-laravel"
     assert_called_with "extras/brew/install.sh"
 }
+
+@test "dmde: status with no managed containers prints message" {
+    run bash "$DMDE" status
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"No managed containers found"* ]]
+}
+
+@test "dmde: status shows container with stack and no extras" {
+    mkdir -p "$HOME/.local/share/dev-env/containers/dev-laravel"
+    echo "laravel" > "$HOME/.local/share/dev-env/containers/dev-laravel/stack"
+    run bash "$DMDE" status
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"dev-laravel"* ]]
+    [[ "$output" == *"laravel"* ]]
+    [[ "$output" == *"—"* ]]
+}
+
+@test "dmde: status shows container with installed extras" {
+    mkdir -p "$HOME/.local/share/dev-env/containers/dev-laravel"
+    echo "laravel" > "$HOME/.local/share/dev-env/containers/dev-laravel/stack"
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
+    run bash "$DMDE" status
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"dev-laravel"* ]]
+    [[ "$output" == *"brew"* ]]
+}
