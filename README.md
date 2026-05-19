@@ -6,7 +6,6 @@ Highly productive development environment with a fast, reproducible setup focuse
 
 - [Distrobox](https://distrobox.it/)
 - [Podman](https://podman.io/) or Docker
-- zsh
 
 ## CLI — `dmde`
 
