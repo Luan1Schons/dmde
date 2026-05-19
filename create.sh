@@ -32,6 +32,33 @@ fi
 
 CONTAINER="${2:-dev-${STACK}}"
 
+_cleanup_stale_tracking() {
+    local container="$1"
+    local extras_dir="${HOME}/.local/share/dev-env/extras/${container}"
+    [[ -d "${extras_dir}" ]] || return 0
+    local extra_marker extra_name other_dir other_container other_has_it
+    for extra_marker in "${extras_dir}"/*; do
+        [[ -f "${extra_marker}" ]] || continue
+        extra_name="$(basename "${extra_marker}")"
+        other_has_it=false
+        for other_dir in "${HOME}/.local/share/dev-env/extras"/*/; do
+            [[ -d "${other_dir}" ]] || continue
+            other_container="$(basename "${other_dir}")"
+            [[ "${other_container}" == "${container}" ]] && continue
+            if [[ -f "${other_dir}/${extra_name}" ]]; then
+                other_has_it=true
+                break
+            fi
+        done
+        if [[ "${other_has_it}" == false ]]; then
+            rm -f "${HOME}/.zshrc.d/${extra_name}.zsh"
+        fi
+    done
+    rm -rf "${extras_dir}"
+}
+
+_cleanup_stale_tracking "${CONTAINER}"
+
 echo "Creating container '${CONTAINER}' with archlinux:latest..."
 distrobox create --name "${CONTAINER}" --image archlinux:latest
 

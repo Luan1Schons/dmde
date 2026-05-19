@@ -55,6 +55,13 @@ teardown() {
     assert_called_with "chsh -s"
 }
 
+@test "base.sh: succeeds even when zsh is not in /etc/shells" {
+    export STACK="laravel"
+    add_mock grep "1"
+    run bash "$BASE_SH"
+    [ "$status" -eq 0 ]
+}
+
 @test "base.sh: creates .zshrc symlink pointing to stack dotfile" {
     export STACK="laravel"
     bash "$BASE_SH"

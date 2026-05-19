@@ -63,3 +63,30 @@ teardown() {
     [ -f "$HOME/.local/share/dev-env/containers/my-api/stack" ]
     [[ "$(cat "$HOME/.local/share/dev-env/containers/my-api/stack")" == "laravel" ]]
 }
+
+@test "create.sh: cleans up stale extras tracking on recreate" {
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
+    bash "$CREATE_SH" laravel
+    [[ ! -d "$HOME/.local/share/dev-env/extras/dev-laravel" ]]
+}
+
+@test "create.sh: removes drop-in when recreating and extra is unique to container" {
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
+    mkdir -p "$HOME/.zshrc.d"
+    touch "$HOME/.zshrc.d/brew.zsh"
+    bash "$CREATE_SH" laravel
+    [[ ! -f "$HOME/.zshrc.d/brew.zsh" ]]
+}
+
+@test "create.sh: keeps drop-in when another container uses same extra" {
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
+    touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
+    mkdir -p "$HOME/.local/share/dev-env/extras/dev-python"
+    touch "$HOME/.local/share/dev-env/extras/dev-python/brew"
+    mkdir -p "$HOME/.zshrc.d"
+    touch "$HOME/.zshrc.d/brew.zsh"
+    bash "$CREATE_SH" laravel
+    [[ -f "$HOME/.zshrc.d/brew.zsh" ]]
+}
