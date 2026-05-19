@@ -58,6 +58,14 @@ dmde install dev-python astronvim    # AstroNvim com LSP de Python
 dmde enter dev-python
 ```
 
+**Começar a trabalhar num projeto PHP:**
+```bash
+dmde create php                      # Arch + phpenv + PHP 8.3 + Composer
+dmde install dev-php astronvim       # AstroNvim com LSP de PHP (intelephense)
+dmde install dev-php php-gd          # Extensão GD para manipulação de imagens
+dmde enter dev-php
+```
+
 **Recriar um ambiente do zero:**
 ```bash
 dmde rm dev-laravel     # remove container e limpa todo o tracking
@@ -123,6 +131,7 @@ Uma stack é um container Arch Linux pré-configurado com um toolchain de lingua
 |-------|------------------|-------------|
 | `laravel` | `dev-laravel` | PHP, Composer, nvm |
 | `python` | `dev-python` | pyenv, poetry, pip |
+| `php` | `dev-php` | phpenv, PHP 8.3, Composer |
 
 Todas as stacks compartilham uma base comum: zsh, git, curl, fzf, btop, oh-my-zsh, antigen.
 
@@ -153,6 +162,9 @@ Extras são ferramentas opcionais instaladas no container após a criação. As 
 | `brew` | `git` | Homebrew para Linux |
 | `lazyvim` | `git`, `neovim` | Config inicial do LazyVim |
 | `astronvim` | `git`, `neovim` | AstroNvim v4 com isolamento por stack |
+| `php-gd` | — | Extensão GD para manipulação de imagens |
+| `php-redis` | — | Extensões Redis + Memcached via pecl |
+| `php-pgsql` | — | Extensões pdo_pgsql + pgsql |
 
 ### Instalando extras
 
@@ -192,25 +204,32 @@ distrobox-my-dev-environment/
 │   │   └── base.sh             # Setup base compartilhado (zsh, oh-my-zsh, dotfiles, link dmde)
 │   ├── laravel/
 │   │   └── setup.sh            # Stack Laravel (PHP, Composer, nvm)
-│   └── python/
-│       └── setup.sh            # Stack Python (pyenv, poetry)
+│   ├── python/
+│   │   └── setup.sh            # Stack Python (pyenv, poetry)
+│   └── php/
+│       └── setup.sh            # Stack PHP (phpenv, PHP 8.3, Composer)
 │
 ├── extras/
 │   ├── git/install.sh
 │   ├── neovim/install.sh
 │   ├── brew/install.sh
 │   ├── astronvim/install.sh    # Isolamento via NVIM_APPNAME
-│   └── lazyvim/install.sh
+│   ├── lazyvim/install.sh
+│   ├── php-gd/install.sh
+│   ├── php-redis/install.sh
+│   └── php-pgsql/install.sh
 │
 ├── dotfiles/
 │   ├── base.zshrc              # Config zsh compartilhada (carrega ~/.zshrc.d/*)
 │   ├── laravel/.zshrc
 │   ├── python/.zshrc
+│   ├── php/.zshrc
 │   └── astronvim/
 │       ├── base/               # Config Lua compartilhada do AstroNvim
 │       └── stacks/
 │           ├── laravel/        # Packs PHP, HTML-CSS, TypeScript, Blade
-│           └── python/         # Pack Python
+│           ├── python/         # Pack Python
+│           └── php/            # Pack PHP (intelephense)
 │
 └── tests/
     ├── helpers/mock.bash       # Helpers de mock para bats-core
