@@ -9,13 +9,13 @@
     <img src="https://github.com/Luan1Schons/distrobox-my-dev-environment/actions/workflows/tests.yml/badge.svg" alt="Tests"/>
   </a>
   <a href="https://github.com/Luan1Schons/distrobox-my-dev-environment/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/Luan1Schons/distrobox-my-dev-environment?color=blue" alt="License"/>
+    <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License"/>
   </a>
   <img src="https://img.shields.io/badge/shell-bash%20%2F%20zsh-89E051?logo=gnubash&logoColor=white" alt="Shell"/>
   <img src="https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black" alt="Platform"/>
   <img src="https://img.shields.io/badge/powered%20by-Distrobox-blue?logo=docker&logoColor=white" alt="Distrobox"/>
   <a href="https://github.com/Luan1Schons/distrobox-my-dev-environment/stargazers">
-    <img src="https://img.shields.io/github/stars/Luan1Schons/distrobox-my-dev-environment?style=flat&color=yellow" alt="Stars"/>
+    <img src="https://img.shields.io/github/stars/Luan1Schons/distrobox-my-dev-environment" alt="Stars"/>
   </a>
 </p>
 
