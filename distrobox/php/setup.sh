@@ -9,7 +9,7 @@ sudo pacman -S --noconfirm --needed \
     base-devel autoconf bison re2c \
     libxml2 openssl zlib bzip2 readline \
     libpng libjpeg-turbo libwebp freetype2 libzip \
-    oniguruma curl sqlite icu libsodium libpq
+    oniguruma curl sqlite icu libsodium postgresql-libs
 
 if [[ ! -d "$HOME/.phpenv" ]]; then
     git clone https://github.com/phpenv/phpenv.git "$HOME/.phpenv"
