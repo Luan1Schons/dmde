@@ -59,5 +59,5 @@ teardown() {
 
 @test "php/setup.sh: installs composer" {
     bash "$SETUP_SH"
-    assert_called_with "composer"
+    assert_called_with "--filename=composer"
 }
