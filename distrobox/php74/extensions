@@ -1,0 +1,12 @@
+# Extensões PHP 7.4 instaladas via apt (ondrej/php).
+# Adicione ou remova linhas conforme necessário e rode dmde create php74 novamente.
+php7.4-curl
+php7.4-xml
+php7.4-mbstring
+php7.4-zip
+php7.4-bcmath
+php7.4-pgsql
+php7.4-mysql
+php7.4-sqlite3
+php7.4-intl
+php7.4-gd

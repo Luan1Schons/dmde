@@ -1,0 +1,8 @@
+# Extensões PHP 8.4 instaladas via pacman.
+# Adicione ou remova linhas conforme necessário e rode dmde create php84 novamente.
+php-gd
+php-intl
+php-sodium
+php-pgsql
+php-sqlite
+php-bcmath

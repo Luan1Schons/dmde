@@ -60,10 +60,12 @@ dmde enter dev-python
 
 **Começar a trabalhar num projeto PHP:**
 ```bash
-dmde create php                      # Arch + phpenv + PHP 8.3 + Composer
-dmde install dev-php astronvim       # AstroNvim com LSP de PHP (intelephense)
-dmde install dev-php php-gd          # Extensão GD para manipulação de imagens
-dmde enter dev-php
+dmde create php83                    # Arch + PHP 8.3 nativo + Composer
+dmde create php84                    # Arch + PHP 8.4 nativo + Composer
+dmde create php74                    # Ubuntu 22.04 + PHP 7.4 (ondrej/php) + Composer
+dmde install dev-php83 astronvim     # AstroNvim com LSP de PHP (intelephense)
+dmde install dev-php83 php-gd        # Extensão GD para manipulação de imagens
+dmde enter dev-php83
 ```
 
 **Recriar um ambiente do zero:**
@@ -131,7 +133,10 @@ Uma stack é um container Arch Linux pré-configurado com um toolchain de lingua
 |-------|------------------|-------------|
 | `laravel` | `dev-laravel` | PHP, Composer, nvm |
 | `python` | `dev-python` | pyenv, poetry, pip |
-| `php` | `dev-php` | phpenv, PHP 8.3, Composer |
+| `php83` | `dev-php83` | PHP 8.3 (Arch nativo), Composer |
+| `php84` | `dev-php84` | PHP 8.4 (Arch nativo), Composer |
+| `php74` | `dev-php74` | PHP 7.4 (Ubuntu 22.04 + ondrej/php), Composer |
+| `php73` | `dev-php73` | PHP 7.3 (Ubuntu 22.04 + ondrej/php), Composer |
 
 Todas as stacks compartilham uma base comum: zsh, git, curl, fzf, btop, oh-my-zsh, antigen.
 
@@ -147,12 +152,6 @@ dmde create python
 
 A versão padrão de cada stack pode ser substituída via variável de ambiente no momento da criação. Útil para manter múltiplas versões em paralelo.
 
-**PHP** (padrão: 8.3.21):
-```bash
-PHP_VERSION=7.3.33 dmde create php            # PHP 7.3 em dev-php
-PHP_VERSION=8.1.31 dmde create php dev-php81  # PHP 8.1 num container separado
-```
-
 **Python** (padrão: 3.12.10):
 ```bash
 PYTHON_VERSION=3.9.21 dmde create python             # Python 3.9 em dev-python
@@ -162,13 +161,33 @@ PYTHON_VERSION=3.9.21 dmde create python dev-py39    # Python 3.9 num container 
 Para listar todas as versões disponíveis, dentro de um container com a stack instalada:
 ```bash
 pyenv install --list    # versões Python disponíveis
-phpenv install --list   # versões PHP disponíveis
 ```
 
 ### Entrando em um container
 
 ```bash
 dmde enter dev-laravel
+```
+
+### Extensões PHP
+
+Cada stack PHP tem um arquivo `distrobox/<stack>/extensions` com uma extensão por linha. O setup lê esse arquivo e instala tudo automaticamente. Para adicionar ou remover extensões, edite o arquivo e recrie o container.
+
+**Exemplo — adicionar redis ao php83:**
+```
+# distrobox/php83/extensions
+php83-gd
+php83-intl
+php83-sodium
+php83-pgsql
+php83-sqlite
+php83-bcmath
+php83-redis        # adicione aqui
+```
+
+```bash
+dmde rm dev-php83
+dmde create php83
 ```
 
 ---
@@ -184,9 +203,6 @@ Extras são ferramentas opcionais instaladas no container após a criação. As 
 | `brew` | `git` | Homebrew para Linux |
 | `lazyvim` | `git`, `neovim` | Config inicial do LazyVim |
 | `astronvim` | `git`, `neovim` | AstroNvim v4 com isolamento por stack |
-| `php-gd` | — | Extensão GD para manipulação de imagens |
-| `php-redis` | — | Extensões Redis + Memcached via pecl |
-| `php-pgsql` | — | Extensões pdo_pgsql + pgsql |
 
 ### Instalando extras
 
@@ -223,13 +239,18 @@ distrobox-my-dev-environment/
 │
 ├── distrobox/
 │   ├── lib/
-│   │   └── base.sh             # Setup base compartilhado (zsh, oh-my-zsh, dotfiles, link dmde)
+│   │   ├── base.sh             # Setup base Arch (zsh, oh-my-zsh, dotfiles, link dmde)
+│   │   └── base-ubuntu.sh      # Setup base Ubuntu (apt, zsh, oh-my-zsh, dotfiles)
 │   ├── laravel/
 │   │   └── setup.sh            # Stack Laravel (PHP, Composer, nvm)
 │   ├── python/
 │   │   └── setup.sh            # Stack Python (pyenv, poetry)
-│   └── php/
-│       └── setup.sh            # Stack PHP (phpenv, PHP 8.3, Composer)
+│   ├── php83/
+│   │   └── setup.sh            # Stack PHP 8.3 (Arch nativo + Composer)
+│   ├── php84/
+│   │   └── setup.sh            # Stack PHP 8.4 (Arch nativo + Composer)
+│   └── php74/
+│       └── setup.sh            # Stack PHP 7.4 (Ubuntu 22.04 + ondrej/php + Composer)
 │
 ├── extras/
 │   ├── core/
@@ -239,32 +260,35 @@ distrobox-my-dev-environment/
 │   ├── editors/
 │   │   ├── astronvim/install.sh    # Isolamento via NVIM_APPNAME
 │   │   └── lazyvim/install.sh
-│   └── php/
-│       ├── php-gd/install.sh
-│       ├── php-redis/install.sh
-│       └── php-pgsql/install.sh
 │
 ├── dotfiles/
 │   ├── base.zshrc              # Config zsh compartilhada (carrega ~/.zshrc.d/*)
 │   ├── laravel/.zshrc
 │   ├── python/.zshrc
-│   ├── php/.zshrc
+│   ├── php83/.zshrc
+│   ├── php84/.zshrc
+│   ├── php74/.zshrc
 │   └── astronvim/
 │       ├── base/               # Config Lua compartilhada do AstroNvim
 │       └── stacks/
 │           ├── laravel/        # Packs PHP, HTML-CSS, TypeScript, Blade
 │           ├── python/         # Pack Python
-│           └── php/            # Pack PHP (intelephense)
+│           ├── php83/          # Pack PHP (intelephense)
+│           ├── php84/          # Pack PHP (intelephense)
+│           └── php74/          # Pack PHP (intelephense)
 │
 └── tests/
     ├── helpers/mock.bash       # Helpers de mock para bats-core
     ├── base.bats
+    ├── base-ubuntu.bats
     ├── create.bats
     ├── install.bats
     ├── dmde.bats
     ├── astronvim.bats
     ├── laravel.bats
-    ├── php.bats
+    ├── php83.bats
+    ├── php84.bats
+    ├── php74.bats
     └── python.bats
 ```
 

@@ -13,12 +13,13 @@ setup() {
     mkdir -p "$REPO_ROOT/dotfiles/laravel"
     touch "$REPO_ROOT/dotfiles/laravel/.zshrc" "$REPO_ROOT/dotfiles/base.zshrc"
 
-    # distrobox mock: list prints known containers, other subcommands log and exit 0
+    # distrobox mock: list prints pipe-separated table, other subcommands log and exit 0
     cat > "$MOCK_BIN/distrobox" << 'EOF'
 #!/usr/bin/env bash
 echo "distrobox $*" >> "$MOCK_CALLS_LOG"
 if [[ "$1" == "list" ]]; then
-    echo "dev-laravel"
+    printf "ID           | NAME                 | STATUS       | IMAGE\n"
+    printf "abc123       | dev-laravel          | Up 2 hours   | archlinux:latest\n"
 fi
 EOF
     chmod +x "$MOCK_BIN/distrobox"
@@ -61,10 +62,28 @@ teardown() {
     [[ "$output" == *"foobar"* ]]
 }
 
+@test "dmde: stacks lists available stacks" {
+    run bash "$DMDE" stacks
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"laravel"* ]]
+    [[ "$output" == *"python"* ]]
+    [[ "$output" == *"php83"* ]]
+    [[ "$output" == *"STACK"* ]]
+}
+
 @test "dmde: list calls distrobox list" {
     run bash "$DMDE" list
     [ "$status" -eq 0 ]
     assert_called_with "distrobox list"
+}
+
+@test "dmde: list shows formatted container table" {
+    run bash "$DMDE" list
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"CONTAINER"* ]]
+    [[ "$output" == *"STATUS"* ]]
+    [[ "$output" == *"dev-laravel"* ]]
+    [[ "$output" == *"archlinux:latest"* ]]
 }
 
 @test "dmde: enter calls distrobox enter" {

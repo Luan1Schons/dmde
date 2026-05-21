@@ -1,43 +1,153 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Resolve real path so symlinks from ~/.local/bin work correctly
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 REPO_ROOT="$(cd "$(dirname "${SCRIPT_PATH}")" && pwd)"
 
+# ── color / style ──────────────────────────────────────────────────────────────
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+    _C_GREEN=$'\033[0;32m';  _C_RED=$'\033[0;31m';    _C_YELLOW=$'\033[1;33m'
+    _C_CYAN=$'\033[0;36m';   _C_BOLD=$'\033[1m';      _C_DIM=$'\033[2m'
+    _C_NC=$'\033[0m'
+else
+    _C_GREEN=''; _C_RED=''; _C_YELLOW=''; _C_CYAN=''; _C_BOLD=''; _C_DIM=''; _C_NC=''
+fi
+
+_ok()   { printf "  %s✓%s  %s\n"      "$_C_GREEN"  "$_C_NC" "$*"; }
+_fail() { printf "  %s✗%s  %s\n"      "$_C_RED"    "$_C_NC" "$*" >&2; }
+_warn() { printf "  %s!%s  %s\n"      "$_C_YELLOW" "$_C_NC" "$*"; }
+_dim()  { printf "  %s%s%s\n"         "$_C_DIM"    "$*"     "$_C_NC"; }
+
+# ── container detection ────────────────────────────────────────────────────────
+_IN_CONTAINER=false
+[[ -f /run/.containerenv || -n "${DISTROBOX_ENTER_PATH:-}" || -n "${container:-}" ]] \
+    && _IN_CONTAINER=true
+
+_require_host() {
+    if $_IN_CONTAINER; then
+        _fail "This command must be run on the host, not inside a container."
+        exit 1
+    fi
+}
+
+# _run "Spinner message" cmd [args...]
+# Runs cmd in background; shows a spinner while it runs (TTY only).
+# On success prints ✓, on failure prints ✗ and dumps captured output.
+_run() {
+    local msg="$1"; shift
+    local tmpout; tmpout="$(mktemp)"
+    local exit_code=0
+
+    "$@" >"$tmpout" 2>&1 &
+    local pid=$!
+
+    if [[ -t 1 ]]; then
+        local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏')
+        local i=0
+        while kill -0 "$pid" 2>/dev/null; do
+            printf '\r  %s%s%s  %s' "$_C_CYAN" "${frames[$(( i % 10 ))]}" "$_C_NC" "$msg"
+            sleep 0.1
+            i=$(( i + 1 ))
+        done
+        printf '\r\033[2K'
+    fi
+
+    wait "$pid" || exit_code=$?
+
+    if [[ $exit_code -eq 0 ]]; then
+        _ok "$msg"
+    else
+        _fail "$msg"
+        printf '\n' >&2
+        cat "$tmpout" >&2
+        printf '\n' >&2
+    fi
+
+    rm -f "$tmpout"
+    return $exit_code
+}
+
 usage() {
-    echo "Usage: dmde <command> [args...]"
-    echo ""
-    echo "Container commands:"
-    echo "  create <stack> [name]              Create a new dev container"
-    echo "  enter <container>                  Enter a container"
-    echo "  rm <container>                     Remove a container"
-    echo "  list                               List containers"
-    echo ""
-    echo "Extras commands:"
-    echo "  install <container> <extra> [...]  Install extras into a container"
-    echo "  uninstall <container> <extra>      Uninstall an extra from a container"
-    echo "  extras                             List available extras"
-    echo "  status                             Show managed containers with stack and extras"
-    echo ""
-    echo "  help                               Show this help"
-    echo ""
-    echo "Examples:"
-    echo "  dmde create laravel"
-    echo "  dmde create laravel my-api"
-    echo "  dmde enter dev-laravel"
-    echo "  dmde list"
-    echo "  dmde install python brew"
-    echo "  dmde extras"
+    printf "%sUsage:%s dmde <command> [args...]\n\n" "$_C_BOLD" "$_C_NC"
+    printf "%sContainer commands:%s\n" "$_C_BOLD" "$_C_NC"
+    printf "  create <stack> [name]               Create a new dev container\n"
+    printf "  enter  <container>                  Enter a container\n"
+    printf "  rm     <container>                  Remove a container\n"
+    printf "  list                                List all containers\n"
+    printf "  status                              Show managed containers with stack and extras\n"
+    printf "  stacks                              List available stacks\n"
+    printf "\n"
+    printf "%sExtras commands:%s\n" "$_C_BOLD" "$_C_NC"
+    printf "  install   <container> <extra> [...]  Install extras into a container\n"
+    printf "  uninstall <container> <extra>        Uninstall an extra from a container\n"
+    printf "  extras                               List available extras\n"
+    printf "\n"
+    printf "%sExamples:%s\n" "$_C_BOLD" "$_C_NC"
+    printf "  dmde stacks\n"
+    printf "  dmde create php83\n"
+    printf "  dmde create laravel my-api\n"
+    printf "  dmde enter dev-laravel\n"
+    printf "  dmde install dev-laravel astronvim\n"
+    printf "  dmde extras\n"
+}
+
+_dmde_stacks() {
+    printf "\n%sAvailable stacks%s\n\n" "$_C_BOLD" "$_C_NC"
+    printf "  %s%-12s  %-14s  %s%s\n" "$_C_BOLD" "STACK" "BASE" "DESCRIPTION" "$_C_NC"
+    printf "  %s\n" "──────────────────────────────────────────────────────────"
+    local stack_dir name meta_file DESCRIPTION BASE
+    for stack_dir in "${REPO_ROOT}/distrobox"/*/; do
+        name="$(basename "${stack_dir}")"
+        [[ "${name}" == "lib" ]] && continue
+        DESCRIPTION=""; BASE="Arch Linux"
+        meta_file="${stack_dir}meta"
+        if [[ -f "${meta_file}" ]]; then
+            # shellcheck source=/dev/null
+            source "${meta_file}"
+        fi
+        printf "  %s%-12s%s  %s%-14s%s  %s\n" \
+            "$_C_CYAN" "${name}" "$_C_NC" \
+            "$_C_DIM"  "${BASE}" "$_C_NC" \
+            "${DESCRIPTION}"
+    done
+    printf "\n"
+}
+
+_dmde_list() {
+    local raw
+    raw="$(distrobox list 2>/dev/null)" || true
+
+    if [[ -z "$raw" ]] || ! grep -q '|' <<< "$raw"; then
+        _warn "No containers found."
+        return 0
+    fi
+
+    printf "\n  %s%-24s  %-16s  %s%s\n" "$_C_BOLD" "CONTAINER" "STATUS" "IMAGE" "$_C_NC"
+    printf "  %s\n" "──────────────────────────────────────────────────────────────────"
+
+    local header=true _id name status image status_color
+    while IFS='|' read -r _id name status image; do
+        if $header; then header=false; continue; fi
+        name="$(xargs   <<< "$name"   2>/dev/null || true)"
+        status="$(xargs <<< "$status" 2>/dev/null || true)"
+        image="$(xargs  <<< "$image"  2>/dev/null || true)"
+        [[ -z "$name" ]] && continue
+
+        status_color="$_C_DIM"
+        [[ "$status" == Up* ]] && status_color="$_C_GREEN"
+
+        printf "  %-24s  %s%-16s%s  %s%s%s\n" \
+            "${name}" \
+            "${status_color}" "${status}" "$_C_NC" \
+            "$_C_DIM" "${image}" "$_C_NC"
+    done <<< "$raw"
+    printf "\n"
 }
 
 _dmde_rm() {
-    local container="$1"
-    shift
+    local container="$1"; shift
+    _run "Removing ${container}" distrobox rm "${container}" "$@"
 
-    distrobox rm "${container}" "$@"
-
-    # Resolve tracking name (may differ if dev- prefix was used)
     local tracking_name="${container}"
     if [[ ! -d "${HOME}/.local/share/dev-env/containers/${container}" ]] && \
        [[ -d "${HOME}/.local/share/dev-env/containers/dev-${container}" ]]; then
@@ -47,7 +157,6 @@ _dmde_rm() {
     local extras_dir="${HOME}/.local/share/dev-env/extras/${tracking_name}"
     local container_dir="${HOME}/.local/share/dev-env/containers/${tracking_name}"
 
-    # Remove drop-ins only for extras no other container uses
     if [[ -d "${extras_dir}" ]]; then
         local extra_marker extra_name other_dir other_container other_has_it
         for extra_marker in "${extras_dir}"/*; do
@@ -59,8 +168,7 @@ _dmde_rm() {
                 other_container="$(basename "${other_dir}")"
                 [[ "${other_container}" == "${tracking_name}" ]] && continue
                 if [[ -f "${other_dir}/${extra_name}" ]]; then
-                    other_has_it=true
-                    break
+                    other_has_it=true; break
                 fi
             done
             if [[ "${other_has_it}" == false ]]; then
@@ -69,35 +177,39 @@ _dmde_rm() {
         done
         rm -rf "${extras_dir}"
     fi
-
     rm -rf "${container_dir}"
 }
 
 _dmde_status() {
     local dev_env_dir="${HOME}/.local/share/dev-env/containers"
     if [[ ! -d "${dev_env_dir}" ]] || [[ -z "$(ls -A "${dev_env_dir}" 2>/dev/null)" ]]; then
-        echo "No managed containers found."
+        _warn "No managed containers found."
         return 0
     fi
-    printf "%-20s %-12s %s\n" "CONTAINER" "STACK" "EXTRAS"
-    local stack_file container stack extras_dir extra_list extras f
+    printf "\n  %s%-20s  %-12s  %s%s\n" "$_C_BOLD" "CONTAINER" "STACK" "EXTRAS" "$_C_NC"
+    printf "  %s\n" "──────────────────────────────────────────────"
+    local stack_file container stack extras_dir extra_list f extras
     for stack_file in "${dev_env_dir}"/*/stack; do
         [[ -f "${stack_file}" ]] || continue
         container="$(basename "$(dirname "${stack_file}")")"
         stack="$(cat "${stack_file}")"
         extras_dir="${HOME}/.local/share/dev-env/extras/${container}"
-        extras="—"
+        extras="${_C_DIM}—${_C_NC}"
         if [[ -d "${extras_dir}" ]]; then
             extra_list=()
             for f in "${extras_dir}"/*; do
                 [[ -f "${f}" ]] && extra_list+=("$(basename "${f}")")
             done
             if [[ "${#extra_list[@]}" -gt 0 ]]; then
-                extras="$(IFS=', '; echo "${extra_list[*]}")"
+                extras="${_C_GREEN}$(IFS=', '; echo "${extra_list[*]}")${_C_NC}"
             fi
         fi
-        printf "%-20s %-12s %s\n" "${container}" "${stack}" "${extras}"
+        printf "  %-20s  %s%-12s%s  %s%s%s\n" \
+            "${container}" \
+            "$_C_CYAN" "${stack}" "$_C_NC" \
+            "$_C_GREEN" "${extras}" "$_C_NC"
     done
+    printf "\n"
 }
 
 _dmde_uninstall() {
@@ -110,14 +222,14 @@ _dmde_uninstall() {
         if printf '%s\n' "${dl}" | grep -qE "(^|[[:space:]])dev-${container}([[:space:]]|$)"; then
             container="dev-${container}"
         else
-            echo "ERROR: Container '${container}' not found." >&2
+            _fail "Container '${container}' not found."
             return 1
         fi
     fi
 
     local marker="${HOME}/.local/share/dev-env/extras/${container}/${extra}"
     if [[ ! -f "${marker}" ]]; then
-        echo "ERROR: Extra '${extra}' is not installed in ${container}." >&2
+        _fail "Extra '${extra}' is not installed in ${container}."
         return 1
     fi
 
@@ -128,7 +240,8 @@ _dmde_uninstall() {
         [[ -f "${installed_marker}" ]] || continue
         installed_name="$(basename "${installed_marker}")"
         [[ "${installed_name}" == "${extra}" ]] && continue
-        installed_script="$(find "${REPO_ROOT}/extras" -mindepth 3 -maxdepth 3 -type f -name "install.sh" -path "*/${installed_name}/install.sh" | head -1)"
+        installed_script="$(find "${REPO_ROOT}/extras" -mindepth 3 -maxdepth 3 -type f \
+            -name "install.sh" -path "*/${installed_name}/install.sh" | head -1)"
         if [[ -n "${installed_script}" ]]; then
             deps_line="$(grep '^DEPENDS=' "${installed_script}" | head -1)"
             if [[ -n "${deps_line}" ]]; then
@@ -136,7 +249,7 @@ _dmde_uninstall() {
                 eval "${deps_line}"
                 for dep in "${DEPENDS[@]:-}"; do
                     if [[ "${dep}" == "${extra}" ]]; then
-                        echo "ERROR: Cannot uninstall '${extra}': required by ${installed_name}." >&2
+                        _fail "Cannot uninstall '${extra}': required by ${installed_name}."
                         return 1
                     fi
                 done
@@ -145,14 +258,18 @@ _dmde_uninstall() {
     done
 
     local uninstall_script
-    uninstall_script="$(find "${REPO_ROOT}/extras" -mindepth 3 -maxdepth 3 -type f -name "uninstall.sh" -path "*/${extra}/uninstall.sh" | head -1)"
+    uninstall_script="$(find "${REPO_ROOT}/extras" -mindepth 3 -maxdepth 3 -type f \
+        -name "uninstall.sh" -path "*/${extra}/uninstall.sh" | head -1)"
     if [[ -n "${uninstall_script}" ]]; then
-        distrobox enter "${container}" -- bash "${uninstall_script}"
+        _run "Uninstalling ${extra} from ${container}" \
+            distrobox enter "${container}" -- bash "${uninstall_script}"
     fi
 
     rm "${marker}"
-    echo "Uninstalled '${extra}' from '${container}'."
+    _ok "Uninstalled '${extra}' from '${container}'."
 }
+
+# ── main ───────────────────────────────────────────────────────────────────────
 
 if [[ $# -eq 0 ]]; then
     usage
@@ -164,43 +281,57 @@ shift
 
 case "${COMMAND}" in
     create)
-        bash "${REPO_ROOT}/create.sh" "$@"
+        _require_host
+        _stack="${1:-}"
+        _name="${2:-dev-${_stack}}"
+        _run "Setting up ${_name} (${_stack})" bash "${REPO_ROOT}/create.sh" "$@"
+        _dim "Enter with: dmde enter ${_name}"
         ;;
     enter)
+        _require_host
         distrobox enter "$@"
         ;;
     rm)
+        _require_host
         if [[ $# -lt 1 ]]; then
-            echo "ERROR: Usage: dmde rm <container>" >&2
+            _fail "Usage: dmde rm <container>"
             exit 1
         fi
         _dmde_rm "$@"
         ;;
     list)
-        distrobox list "$@"
+        _require_host
+        _dmde_list
+        ;;
+    stacks)
+        _dmde_stacks
         ;;
     install)
-        bash "${REPO_ROOT}/install.sh" "$@"
+        _require_host
+        _install_container="${1:-container}"
+        _run "Installing extras in ${_install_container}" bash "${REPO_ROOT}/install.sh" "$@"
         ;;
     extras)
         bash "${REPO_ROOT}/install.sh" list "$@"
         ;;
     uninstall)
+        _require_host
         if [[ $# -lt 2 ]]; then
-            echo "ERROR: Usage: dmde uninstall <container> <extra>" >&2
+            _fail "Usage: dmde uninstall <container> <extra>"
             usage >&2
             exit 1
         fi
         _dmde_uninstall "$1" "$2"
         ;;
     status)
+        _require_host
         _dmde_status
         ;;
     help|--help|-h)
         usage
         ;;
     *)
-        echo "ERROR: Unknown command '${COMMAND}'." >&2
+        _fail "Unknown command '${COMMAND}'."
         usage >&2
         exit 1
         ;;

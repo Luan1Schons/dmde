@@ -59,8 +59,14 @@ _cleanup_stale_tracking() {
 
 _cleanup_stale_tracking "${CONTAINER}"
 
-echo "Creating container '${CONTAINER}' with archlinux:latest..."
-distrobox create --name "${CONTAINER}" --image archlinux:latest
+declare -A _STACK_IMAGE=(
+    ["php73"]="ubuntu:22.04"
+    ["php74"]="ubuntu:22.04"
+)
+IMAGE="${_STACK_IMAGE["${STACK}"]:-archlinux:latest}"
+
+echo "Creating container '${CONTAINER}' with ${IMAGE}..."
+distrobox create --name "${CONTAINER}" --image "${IMAGE}"
 
 echo "Running setup for '${STACK}'..."
 distrobox enter "${CONTAINER}" -- bash "${SETUP_SH}"

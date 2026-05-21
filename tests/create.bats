@@ -35,6 +35,11 @@ teardown() {
     assert_called_with "distrobox create --name dev-laravel --image archlinux:latest"
 }
 
+@test "create.sh: uses ubuntu:22.04 image for php74 stack" {
+    bash "$CREATE_SH" php74
+    assert_called_with "distrobox create --name dev-php74 --image ubuntu:22.04"
+}
+
 @test "create.sh: calls distrobox enter with setup.sh path" {
     bash "$CREATE_SH" laravel
     assert_called_with "distrobox enter dev-laravel"

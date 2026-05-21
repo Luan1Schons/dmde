@@ -1,0 +1,8 @@
+# Extensões PHP 8.3 instaladas via pacman.
+# Adicione ou remova linhas conforme necessário e rode dmde create php83 novamente.
+php83-gd
+php83-intl
+php83-sodium
+php83-pgsql
+php83-sqlite
+php83-bcmath
