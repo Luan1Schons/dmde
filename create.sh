@@ -62,6 +62,7 @@ _cleanup_stale_tracking "${CONTAINER}"
 declare -A _STACK_IMAGE=(
     ["php73"]="ubuntu:22.04"
     ["php74"]="ubuntu:22.04"
+    ["php84"]="ubuntu:22.04"
 )
 IMAGE="${_STACK_IMAGE["${STACK}"]:-archlinux:latest}"
 

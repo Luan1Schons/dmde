@@ -1,2 +1,2 @@
-DESCRIPTION="PHP 8.4 (Arch native), Composer"
-BASE="Arch Linux"
+DESCRIPTION="PHP 8.4 via ondrej/php, Composer"
+BASE="Ubuntu 22.04"

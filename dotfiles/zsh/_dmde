@@ -64,11 +64,14 @@ _dmde() {
                 'create:Create a new dev container'
                 'enter:Enter a container'
                 'rm:Remove a container'
+                'rebuild:Recreate a container with its original stack'
                 'list:List containers'
+                'stacks:List available stacks'
+                'status:Show managed containers with stack and extras'
+                'logs:Show setup/install logs for a container'
                 'install:Install extras into a container'
                 'uninstall:Uninstall an extra from a container'
                 'extras:List available extras'
-                'status:Show managed containers with stack and extras'
                 'help:Show help'
             )
             _describe 'command' commands
@@ -78,7 +81,7 @@ _dmde() {
                 create)
                     [[ $CURRENT -eq 3 ]] && _dmde_stacks
                     ;;
-                enter|rm)
+                enter|rm|rebuild|logs)
                     _dmde_managed_containers
                     ;;
                 install)

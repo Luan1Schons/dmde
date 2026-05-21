@@ -2,19 +2,17 @@
 set -euo pipefail
 
 export STACK="php84"
-# shellcheck source=../lib/base.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../lib/base.sh"
+_LIB_DIR="$(dirname "${BASH_SOURCE[0]}")/../lib"
+# shellcheck source=../lib/base-ubuntu.sh
+source "${_LIB_DIR}/base-ubuntu.sh"
+# shellcheck source=../lib/php-setup.sh
+source "${_LIB_DIR}/php-setup.sh"
 
 _STACK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-sudo pacman -S --noconfirm --needed php
+sudo add-apt-repository -y ppa:ondrej/php
+sudo apt-get update -q
+sudo apt-get install -y --no-install-recommends php8.4-cli php8.4-common
 
-if [[ -f "${_STACK_DIR}/extensions" ]]; then
-    mapfile -t _exts < <(grep -v '^\s*#' "${_STACK_DIR}/extensions" | grep -v '^\s*$')
-    [[ "${#_exts[@]}" -gt 0 ]] && sudo pacman -S --noconfirm --needed "${_exts[@]}"
-fi
-
-if [[ ! -f "$HOME/.local/bin/composer" ]]; then
-    curl -fsSL https://getcomposer.org/installer \
-        | php -- --install-dir="$HOME/.local/bin" --filename=composer
-fi
+_php_install_extensions_from_file "${_STACK_DIR}/extensions" apt
+_php_install_composer php8.4

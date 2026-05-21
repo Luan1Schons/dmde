@@ -1,0 +1,8 @@
+# Extensões PHP 8.5 instaladas via pacman.
+# Adicione ou remova linhas conforme necessário e rode dmde create php85 novamente.
+php-gd
+php-intl
+php-sodium
+php-pgsql
+php-sqlite
+# php-bcmath is bundled inside the main php package (bcmath.so) — no separate install needed

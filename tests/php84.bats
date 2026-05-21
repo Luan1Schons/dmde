@@ -13,14 +13,15 @@ setup() {
     mkdir -p "$REPO_ROOT/dotfiles/php84"
     touch "$REPO_ROOT/dotfiles/php84/.zshrc" "$REPO_ROOT/dotfiles/base.zshrc"
 
-    add_mock pacman
     add_mock sudo
     add_mock curl
-    add_mock chsh
     add_mock sh
     add_mock zsh
-    add_mock php
     add_mock which "0" "/usr/bin/zsh"
+    local mock_file="${MOCK_BIN}/php8.4"
+    printf '#!/usr/bin/env bash\necho "php8.4 $*" >> "%s"\ncat > /dev/null\nexit 0\n' \
+        "${MOCK_CALLS_LOG}" > "${mock_file}"
+    chmod +x "${mock_file}"
 
     export REPO_ROOT
 }
@@ -35,14 +36,19 @@ teardown() {
     [ "$status" -eq 0 ]
 }
 
-@test "php84/setup.sh: installs php via pacman" {
+@test "php84/setup.sh: adds ondrej/php ppa" {
     bash "$SETUP_SH"
-    assert_called_with "pacman -S --noconfirm --needed php"
+    assert_called_with "ppa:ondrej/php"
+}
+
+@test "php84/setup.sh: installs php8.4-cli via apt-get" {
+    bash "$SETUP_SH"
+    assert_called_with "php8.4-cli"
 }
 
 @test "php84/setup.sh: installs extensions from extensions file" {
     bash "$SETUP_SH"
-    assert_called_with "php-gd"
+    assert_called_with "php8.4-gd"
 }
 
 @test "php84/setup.sh: installs composer" {

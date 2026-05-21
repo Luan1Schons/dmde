@@ -54,6 +54,16 @@ _run() {
 
     wait "$pid" || exit_code=$?
 
+    if [[ -n "${DMDE_LOG_FILE:-}" ]]; then
+        mkdir -p "$(dirname "${DMDE_LOG_FILE}")"
+        {
+            printf '=== %s | %s | exit=%d ===\n' \
+                "$(date '+%Y-%m-%d %H:%M:%S')" "${msg}" "${exit_code}"
+            cat "${tmpout}"
+            printf '\n'
+        } >> "${DMDE_LOG_FILE}"
+    fi
+
     if [[ $exit_code -eq 0 ]]; then
         _ok "$msg"
     else
@@ -70,12 +80,14 @@ _run() {
 usage() {
     printf "%sUsage:%s dmde <command> [args...]\n\n" "$_C_BOLD" "$_C_NC"
     printf "%sContainer commands:%s\n" "$_C_BOLD" "$_C_NC"
-    printf "  create <stack> [name]               Create a new dev container\n"
-    printf "  enter  <container>                  Enter a container\n"
-    printf "  rm     <container>                  Remove a container\n"
+    printf "  create  <stack> [name]              Create a new dev container\n"
+    printf "  enter   <container>                 Enter a container\n"
+    printf "  rm      <container>                 Remove a container\n"
+    printf "  rebuild <container>                 Recreate a container with its original stack\n"
     printf "  list                                List all containers\n"
     printf "  status                              Show managed containers with stack and extras\n"
     printf "  stacks                              List available stacks\n"
+    printf "  logs    <container>                 Show setup/install logs for a container\n"
     printf "\n"
     printf "%sExtras commands:%s\n" "$_C_BOLD" "$_C_NC"
     printf "  install   <container> <extra> [...]  Install extras into a container\n"
@@ -144,8 +156,33 @@ _dmde_list() {
     printf "\n"
 }
 
+_log_file_for() {
+    printf '%s/.local/share/dev-env/logs/%s.log' "${HOME}" "$1"
+}
+
+_dmde_logs() {
+    local container="$1"
+
+    local log_file
+    log_file="$(_log_file_for "${container}")"
+    if [[ ! -f "${log_file}" ]] && \
+       [[ -f "$(_log_file_for "dev-${container}")" ]]; then
+        container="dev-${container}"
+        log_file="$(_log_file_for "${container}")"
+    fi
+
+    if [[ ! -f "${log_file}" ]]; then
+        _warn "No logs found for '${container}'."
+        _dim "Logs are written under ~/.local/share/dev-env/logs/"
+        return 0
+    fi
+
+    cat "${log_file}"
+}
+
 _dmde_rm() {
     local container="$1"; shift
+    DMDE_LOG_FILE="$(_log_file_for "${container}")"
     _run "Removing ${container}" distrobox rm "${container}" "$@"
 
     local tracking_name="${container}"
@@ -178,6 +215,32 @@ _dmde_rm() {
         rm -rf "${extras_dir}"
     fi
     rm -rf "${container_dir}"
+}
+
+_dmde_rebuild() {
+    local container="$1"
+
+    local stack_file="${HOME}/.local/share/dev-env/containers/${container}/stack"
+    if [[ ! -f "${stack_file}" ]] && \
+       [[ -f "${HOME}/.local/share/dev-env/containers/dev-${container}/stack" ]]; then
+        container="dev-${container}"
+        stack_file="${HOME}/.local/share/dev-env/containers/${container}/stack"
+    fi
+
+    if [[ ! -f "${stack_file}" ]]; then
+        _fail "Container '${container}' is not managed by dmde (no stack marker found)."
+        return 1
+    fi
+
+    local stack
+    stack="$(cat "${stack_file}")"
+
+    _dim "Rebuilding ${container} (stack: ${stack})"
+    DMDE_LOG_FILE="$(_log_file_for "${container}")"
+    _dmde_rm "${container}" -f
+    _run "Setting up ${container} (${stack})" \
+        bash "${REPO_ROOT}/create.sh" "${stack}" "${container}"
+    _dim "Enter with: dmde enter ${container}"
 }
 
 _dmde_status() {
@@ -261,6 +324,7 @@ _dmde_uninstall() {
     uninstall_script="$(find "${REPO_ROOT}/extras" -mindepth 3 -maxdepth 3 -type f \
         -name "uninstall.sh" -path "*/${extra}/uninstall.sh" | head -1)"
     if [[ -n "${uninstall_script}" ]]; then
+        DMDE_LOG_FILE="$(_log_file_for "${container}")"
         _run "Uninstalling ${extra} from ${container}" \
             distrobox enter "${container}" -- bash "${uninstall_script}"
     fi
@@ -283,7 +347,17 @@ case "${COMMAND}" in
     create)
         _require_host
         _stack="${1:-}"
+        if [[ -z "${_stack}" ]]; then
+            _fail "Usage: dmde create <stack> [name]"
+            exit 1
+        fi
+        if [[ ! -f "${REPO_ROOT}/distrobox/${_stack}/setup.sh" ]]; then
+            _fail "Unknown stack '${_stack}'."
+            _dmde_stacks
+            exit 1
+        fi
         _name="${2:-dev-${_stack}}"
+        DMDE_LOG_FILE="$(_log_file_for "${_name}")"
         _run "Setting up ${_name} (${_stack})" bash "${REPO_ROOT}/create.sh" "$@"
         _dim "Enter with: dmde enter ${_name}"
         ;;
@@ -299,6 +373,14 @@ case "${COMMAND}" in
         fi
         _dmde_rm "$@"
         ;;
+    rebuild)
+        _require_host
+        if [[ $# -lt 1 ]]; then
+            _fail "Usage: dmde rebuild <container>"
+            exit 1
+        fi
+        _dmde_rebuild "$1"
+        ;;
     list)
         _require_host
         _dmde_list
@@ -309,6 +391,7 @@ case "${COMMAND}" in
     install)
         _require_host
         _install_container="${1:-container}"
+        DMDE_LOG_FILE="$(_log_file_for "${_install_container}")"
         _run "Installing extras in ${_install_container}" bash "${REPO_ROOT}/install.sh" "$@"
         ;;
     extras)
@@ -326,6 +409,13 @@ case "${COMMAND}" in
     status)
         _require_host
         _dmde_status
+        ;;
+    logs)
+        if [[ $# -lt 1 ]]; then
+            _fail "Usage: dmde logs <container>"
+            exit 1
+        fi
+        _dmde_logs "$1"
         ;;
     help|--help|-h)
         usage

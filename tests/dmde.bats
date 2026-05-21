@@ -110,6 +110,20 @@ teardown() {
     assert_called_with "distrobox enter"
 }
 
+@test "dmde: create exits 1 with missing stack arg" {
+    run bash "$DMDE" create
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Usage"* ]]
+}
+
+@test "dmde: create exits 1 for unknown stack and lists available ones" {
+    run bash "$DMDE" create notastack
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Unknown stack"* ]]
+    [[ "$output" == *"notastack"* ]]
+    [[ "$output" == *"laravel"* ]]
+}
+
 @test "dmde: install dispatches to install.sh" {
     run bash "$DMDE" install dev-laravel brew
     [ "$status" -eq 0 ]
@@ -207,4 +221,73 @@ teardown() {
     run bash "$DMDE" rm dev-laravel
     [ "$status" -eq 0 ]
     [[ -f "$HOME/.zshrc.d/brew.zsh" ]]
+}
+
+@test "dmde: rebuild exits 1 with missing container arg" {
+    run bash "$DMDE" rebuild
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Usage"* ]]
+}
+
+@test "dmde: rebuild exits 1 if container has no stack marker" {
+    run bash "$DMDE" rebuild dev-unknown
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"not managed"* ]]
+}
+
+@test "dmde: rebuild calls distrobox rm then create with original stack" {
+    mkdir -p "$HOME/.local/share/dev-env/containers/dev-laravel"
+    echo "laravel" > "$HOME/.local/share/dev-env/containers/dev-laravel/stack"
+    run bash "$DMDE" rebuild dev-laravel
+    [ "$status" -eq 0 ]
+    assert_called_with "distrobox rm dev-laravel"
+    assert_called_with "distrobox create --name dev-laravel"
+}
+
+@test "dmde: rebuild accepts short name (without dev- prefix)" {
+    mkdir -p "$HOME/.local/share/dev-env/containers/dev-laravel"
+    echo "laravel" > "$HOME/.local/share/dev-env/containers/dev-laravel/stack"
+    run bash "$DMDE" rebuild laravel
+    [ "$status" -eq 0 ]
+    assert_called_with "distrobox rm dev-laravel"
+}
+
+@test "dmde: logs exits 1 with missing container arg" {
+    run bash "$DMDE" logs
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Usage"* ]]
+}
+
+@test "dmde: logs warns when no logs exist for container" {
+    run bash "$DMDE" logs dev-laravel
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"No logs"* ]]
+}
+
+@test "dmde: logs prints existing log content" {
+    mkdir -p "$HOME/.local/share/dev-env/logs"
+    echo "expected log content" > "$HOME/.local/share/dev-env/logs/dev-laravel.log"
+    run bash "$DMDE" logs dev-laravel
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"expected log content"* ]]
+}
+
+@test "dmde: logs accepts short name (without dev- prefix)" {
+    mkdir -p "$HOME/.local/share/dev-env/logs"
+    echo "short-name content" > "$HOME/.local/share/dev-env/logs/dev-laravel.log"
+    run bash "$DMDE" logs laravel
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"short-name content"* ]]
+}
+
+@test "dmde: create writes setup output to logs file" {
+    run bash "$DMDE" create laravel
+    [ "$status" -eq 0 ]
+    [ -f "$HOME/.local/share/dev-env/logs/dev-laravel.log" ]
+}
+
+@test "dmde: rm writes output to logs file" {
+    run bash "$DMDE" rm dev-laravel
+    [ "$status" -eq 0 ]
+    [ -f "$HOME/.local/share/dev-env/logs/dev-laravel.log" ]
 }

@@ -2,19 +2,15 @@
 set -euo pipefail
 
 export STACK="php83"
+_LIB_DIR="$(dirname "${BASH_SOURCE[0]}")/../lib"
 # shellcheck source=../lib/base.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../lib/base.sh"
+source "${_LIB_DIR}/base.sh"
+# shellcheck source=../lib/php-setup.sh
+source "${_LIB_DIR}/php-setup.sh"
 
 _STACK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 sudo pacman -S --noconfirm --needed php83
 
-if [[ -f "${_STACK_DIR}/extensions" ]]; then
-    mapfile -t _exts < <(grep -v '^\s*#' "${_STACK_DIR}/extensions" | grep -v '^\s*$')
-    [[ "${#_exts[@]}" -gt 0 ]] && sudo pacman -S --noconfirm --needed "${_exts[@]}"
-fi
-
-if [[ ! -f "$HOME/.local/bin/composer" ]]; then
-    curl -fsSL https://getcomposer.org/installer \
-        | php83 -- --install-dir="$HOME/.local/bin" --filename=composer
-fi
+_php_install_extensions_from_file "${_STACK_DIR}/extensions" pacman
+_php_install_composer php83
