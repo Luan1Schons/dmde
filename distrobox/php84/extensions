@@ -10,4 +10,4 @@ php8.4-mysql
 php8.4-sqlite3
 php8.4-intl
 php8.4-gd
-php8.4-sodium
+# sodium is bundled into the main php8.4 package on ondrej/php — no separate package
