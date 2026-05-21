@@ -30,7 +30,12 @@ ln -sf "${BASE_DIR}/lua/plugins"        "${NVIM_CONFIG}/lua/plugins"
 ln -sf "${STACK_DIR}/community.lua"     "${NVIM_CONFIG}/lua/community.lua"
 ln -sf "${STACK_DIR}/stack_plugins"     "${NVIM_CONFIG}/lua/stack_plugins"
 
+DROPIN_BODY="$(printf 'export NVIM_APPNAME="nvim-%s"\n' "${STACK}")"
+
+mkdir -p "${HOME}/.bashrc.d"
+printf '%s' "${DROPIN_BODY}" > "${HOME}/.bashrc.d/astronvim.sh"
+
 mkdir -p "${HOME}/.zshrc.d"
-printf 'export NVIM_APPNAME="nvim-%s"\n' "${STACK}" > "${HOME}/.zshrc.d/astronvim.zsh"
+printf '%s' "${DROPIN_BODY}" > "${HOME}/.zshrc.d/astronvim.zsh"
 
 echo "AstroNvim configured for stack '${STACK}'. Open nvim to install plugins."

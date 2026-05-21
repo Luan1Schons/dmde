@@ -76,6 +76,12 @@ teardown() {
     [[ "$(readlink "$HOME/.config/nvim-laravel/lua/stack_plugins")" == "$REPO_ROOT/dotfiles/astronvim/stacks/laravel/stack_plugins" ]]
 }
 
+@test "astronvim/install.sh: writes NVIM_APPNAME to bashrc.d" {
+    bash "$INSTALL_SH"
+    [ -f "$HOME/.bashrc.d/astronvim.sh" ]
+    grep -q 'NVIM_APPNAME="nvim-laravel"' "$HOME/.bashrc.d/astronvim.sh"
+}
+
 @test "astronvim/install.sh: writes NVIM_APPNAME to zshrc.d" {
     bash "$INSTALL_SH"
     [ -f "$HOME/.zshrc.d/astronvim.zsh" ]

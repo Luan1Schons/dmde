@@ -9,18 +9,13 @@ setup() {
     setup_mocks
     export HOME
     HOME="$(mktemp -d)"
-    mkdir -p "$HOME/.oh-my-zsh"
     mkdir -p "$REPO_ROOT/dotfiles/laravel"
-    touch "$REPO_ROOT/dotfiles/laravel/.zshrc"
-    touch "$REPO_ROOT/dotfiles/base.zshrc"
+    touch "$REPO_ROOT/dotfiles/laravel/.bashrc"
+    touch "$REPO_ROOT/dotfiles/base.bashrc"
 
     add_mock pacman
     add_mock sudo
     add_mock curl
-    add_mock chsh
-    add_mock sh
-    add_mock zsh
-    add_mock which "0" "/usr/bin/zsh"
 
     export REPO_ROOT
 }
@@ -43,44 +38,40 @@ teardown() {
     assert_called_with "pacman -Syu"
 }
 
-@test "base.sh: installs base packages including zsh" {
+@test "base.sh: installs base packages (bash-only, no zsh)" {
     export STACK="laravel"
     bash "$BASE_SH"
     assert_called_with "pacman -S --noconfirm --needed"
-    assert_called_with "zsh"
+    assert_called_with "fzf"
+    run bash -c "grep -F 'zsh' '$MOCK_CALLS_LOG'"
+    [ "$status" -ne 0 ]
 }
 
-@test "base.sh: calls chsh to set zsh as default shell" {
+@test "base.sh: does not call chsh" {
     export STACK="laravel"
     bash "$BASE_SH"
-    assert_called_with "chsh -s"
+    run bash -c "grep -F 'chsh ' '$MOCK_CALLS_LOG'"
+    [ "$status" -ne 0 ]
 }
 
-@test "base.sh: succeeds even when zsh is not in /etc/shells" {
-    export STACK="laravel"
-    add_mock grep "1"
-    run bash "$BASE_SH"
-    [ "$status" -eq 0 ]
-}
-
-@test "base.sh: creates .zshrc symlink pointing to stack dotfile" {
+@test "base.sh: creates .bashrc symlink pointing to stack dotfile" {
     export STACK="laravel"
     bash "$BASE_SH"
-    [ -L "$HOME/.zshrc" ]
-    [[ "$(readlink "$HOME/.zshrc")" == "$REPO_ROOT/dotfiles/laravel/.zshrc" ]]
+    [ -L "$HOME/.bashrc" ]
+    [[ "$(readlink "$HOME/.bashrc")" == "$REPO_ROOT/dotfiles/laravel/.bashrc" ]]
 }
 
-@test "base.sh: creates .zshrc_base symlink pointing to base.zshrc" {
+@test "base.sh: creates .bashrc_base symlink pointing to base.bashrc" {
     export STACK="laravel"
     bash "$BASE_SH"
-    [ -L "$HOME/.zshrc_base" ]
-    [[ "$(readlink "$HOME/.zshrc_base")" == "$REPO_ROOT/dotfiles/base.zshrc" ]]
+    [ -L "$HOME/.bashrc_base" ]
+    [[ "$(readlink "$HOME/.bashrc_base")" == "$REPO_ROOT/dotfiles/base.bashrc" ]]
 }
 
-@test "base.sh: creates .zshrc.d directory" {
+@test "base.sh: creates .bashrc.d directory" {
     export STACK="laravel"
     bash "$BASE_SH"
-    [ -d "$HOME/.zshrc.d" ]
+    [ -d "$HOME/.bashrc.d" ]
 }
 
 @test "base.sh: creates dmde symlink in ~/.local/bin" {

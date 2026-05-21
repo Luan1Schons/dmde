@@ -201,25 +201,27 @@ teardown() {
     [[ ! -d "$HOME/.local/share/dev-env/extras/dev-laravel" ]]
 }
 
-@test "dmde: rm removes drop-in when no other container uses the extra" {
+@test "dmde: rm removes bash and zsh drop-ins when no other container uses the extra" {
     mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
     touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
-    mkdir -p "$HOME/.zshrc.d"
-    touch "$HOME/.zshrc.d/brew.zsh"
+    mkdir -p "$HOME/.bashrc.d" "$HOME/.zshrc.d"
+    touch "$HOME/.bashrc.d/brew.sh" "$HOME/.zshrc.d/brew.zsh"
     run bash "$DMDE" rm dev-laravel
     [ "$status" -eq 0 ]
+    [[ ! -f "$HOME/.bashrc.d/brew.sh" ]]
     [[ ! -f "$HOME/.zshrc.d/brew.zsh" ]]
 }
 
-@test "dmde: rm keeps drop-in when another container uses the same extra" {
+@test "dmde: rm keeps drop-ins when another container uses the same extra" {
     mkdir -p "$HOME/.local/share/dev-env/extras/dev-laravel"
     touch "$HOME/.local/share/dev-env/extras/dev-laravel/brew"
     mkdir -p "$HOME/.local/share/dev-env/extras/dev-python"
     touch "$HOME/.local/share/dev-env/extras/dev-python/brew"
-    mkdir -p "$HOME/.zshrc.d"
-    touch "$HOME/.zshrc.d/brew.zsh"
+    mkdir -p "$HOME/.bashrc.d" "$HOME/.zshrc.d"
+    touch "$HOME/.bashrc.d/brew.sh" "$HOME/.zshrc.d/brew.zsh"
     run bash "$DMDE" rm dev-laravel
     [ "$status" -eq 0 ]
+    [[ -f "$HOME/.bashrc.d/brew.sh" ]]
     [[ -f "$HOME/.zshrc.d/brew.zsh" ]]
 }
 

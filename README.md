@@ -29,7 +29,7 @@ Programo em Laravel, Python e Node em vários projetos ao mesmo tempo. Cada troc
 
 ## A solução
 
-Este repo resolve isso de vez. Cada stack vive num container Linux isolado, criado por **um comando**, já com tudo pronto: zsh + oh-my-zsh, AstroNvim com os LSPs certos da linguagem, Composer/nvm/pyenv/poetry conforme a stack, Homebrew, fzf, btop.
+Este repo resolve isso de vez. Cada stack vive num container Linux isolado, criado por **um comando**, já com tudo pronto: bash configurado, AstroNvim com os LSPs certos da linguagem, Composer/nvm/pyenv/poetry conforme a stack, fzf, btop. Quiser zsh + oh-my-zsh + plugins? É um `dmde install <container> zsh` que liga toda a experiência por cima — opt-in.
 
 O container compartilha o `$HOME` com o host (via [distrobox](https://distrobox.it/)), então arquivos, histórico do shell e Git ficam no lugar de sempre. Nenhuma cópia, nenhum bind mount manual.
 
@@ -74,7 +74,7 @@ Uma **stack** é um container pré-configurado com o toolchain de uma linguagem.
 | `php74`   | Ubuntu 22.04 | PHP 7.4 (ondrej/php), Composer     |
 | `php73`   | Ubuntu 22.04 | PHP 7.3 (ondrej/php), Composer     |
 
-Toda stack inclui uma base comum: zsh, oh-my-zsh, antigen, git, curl, fzf, btop.
+Toda stack inclui uma base comum: bash configurado, git, curl, fzf, btop. Para a experiência com zsh + oh-my-zsh + plugins + powerlevel10k, instale o extra `zsh`.
 
 O container default tem o nome `dev-<stack>`. Pra criar com nome customizado:
 ```bash
@@ -124,11 +124,13 @@ Extras são ferramentas opcionais instaladas **após** a criação do container.
 |-------------|-------------------|-------------------------------------------------|
 | `git`       | —                 | Git                                             |
 | `neovim`    | —                 | Neovim                                          |
+| `zsh`       | —                 | zsh + oh-my-zsh + antigen + powerlevel10k       |
 | `brew`      | `git`             | Homebrew para Linux                             |
 | `lazyvim`   | `git`, `neovim`   | Config inicial do LazyVim                       |
 | `astronvim` | `git`, `neovim`   | AstroNvim v4 com isolamento de config por stack |
 
 ```bash
+dmde install dev-laravel zsh                     # opt in para a experiência completa do zsh
 dmde install dev-laravel brew                    # instala um
 dmde install dev-laravel astronvim               # puxa git + neovim automaticamente
 dmde install dev-laravel brew astronvim          # múltiplos de uma vez
@@ -137,7 +139,7 @@ dmde uninstall dev-laravel brew                  # desinstala (bloqueado se outr
 
 ### Drop-ins de shell
 
-Extras que mexem com o shell (`PATH`, aliases, env vars) escrevem em `~/.zshrc.d/<nome>.zsh`, carregado automaticamente no startup. Pra desativar a config de shell de um extra sem desinstalar, basta apagar o drop-in.
+Extras que mexem com o shell (`PATH`, aliases, env vars) escrevem em **dois** lugares: `~/.bashrc.d/<nome>.sh` (sempre carregado) e `~/.zshrc.d/<nome>.zsh` (carregado se você instalou o extra `zsh`). O conteúdo é POSIX e idêntico entre os dois arquivos. Pra desativar a config de shell de um extra sem desinstalar, basta apagar o drop-in da shell que você usa.
 
 ### AstroNvim — uma config isolada por stack
 
@@ -234,26 +236,29 @@ distrobox-my-dev-environment/
 │   ├── core/
 │   │   ├── git/install.sh
 │   │   ├── neovim/install.sh
-│   │   └── brew/install.sh
+│   │   ├── brew/install.sh
+│   │   └── zsh/                      # zsh + oh-my-zsh + antigen + p10k (opt-in)
+│   │       ├── install.sh
+│   │       └── uninstall.sh
 │   └── editors/
 │       ├── astronvim/install.sh      # Isolamento via NVIM_APPNAME
 │       └── lazyvim/install.sh
 │
 ├── dotfiles/
-│   ├── base.zshrc                    # Config zsh compartilhada (carrega ~/.zshrc.d/*)
-│   ├── laravel/.zshrc
-│   ├── python/.zshrc
-│   ├── php85/.zshrc
-│   ├── php83/.zshrc
-│   ├── php84/.zshrc
-│   ├── php74/.zshrc
-│   ├── php73/.zshrc
+│   ├── base.bashrc                   # Base bash (carrega ~/.bashrc.d/*) — default
+│   ├── base.zshrc                    # Base zsh (oh-my-zsh + plugins) — usada pelo extra zsh
+│   ├── laravel/
+│   │   ├── env.sh                    # exports POSIX (carregado por bash e zsh)
+│   │   ├── .bashrc
+│   │   └── .zshrc
+│   ├── python/                       # mesmo padrão: env.sh + .bashrc + .zshrc
+│   ├── php85/, php83/, php84/, php74/, php73/
 │   ├── zsh/_dmde                     # Completion zsh do dmde
 │   └── astronvim/
 │       ├── base/                     # Config Lua compartilhada
 │       └── stacks/<stack>/           # Packs específicos por stack
 │
-└── tests/                            # bats-core + mocks (114 testes)
+└── tests/                            # bats-core + mocks (125 testes)
 ```
 
 </details>
@@ -267,8 +272,10 @@ distrobox-my-dev-environment/
 1. **`distrobox/<stack>/setup.sh`** — exporte `STACK`, faça `source` do `base.sh` (Arch) ou `base-ubuntu.sh` (Ubuntu) e instale as ferramentas
 2. **`distrobox/<stack>/meta`** *(opcional)* — `DESCRIPTION=` e `BASE=` para aparecer em `dmde stacks`
 3. **`distrobox/<stack>/extensions`** *(opcional, stacks PHP)* — uma extensão por linha; o helper `_php_install_extensions_from_file` instala automaticamente
-4. **`dotfiles/<stack>/.zshrc`** — `source $HOME/.zshrc_base` + envs específicas
-5. Rode `dmde create <stack>` pra testar
+4. **`dotfiles/<stack>/env.sh`** *(opcional)* — exports POSIX comuns a bash e zsh (PATH, NVM_DIR, etc.)
+5. **`dotfiles/<stack>/.bashrc`** — `source ~/.bashrc_base`, opcionalmente sourcer `env.sh`
+6. **`dotfiles/<stack>/.zshrc`** *(opcional)* — equivalente para zsh, usado se o extra `zsh` estiver instalado
+7. Rode `dmde create <stack>` pra testar
 
 ### Adicionando um extra
 

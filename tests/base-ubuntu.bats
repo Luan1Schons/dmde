@@ -9,16 +9,12 @@ setup() {
     setup_mocks
     export HOME
     HOME="$(mktemp -d)"
-    mkdir -p "$HOME/.oh-my-zsh"
     mkdir -p "$REPO_ROOT/dotfiles/php74"
-    touch "$REPO_ROOT/dotfiles/php74/.zshrc"
-    touch "$REPO_ROOT/dotfiles/base.zshrc"
+    touch "$REPO_ROOT/dotfiles/php74/.bashrc"
+    touch "$REPO_ROOT/dotfiles/base.bashrc"
 
     add_mock sudo
     add_mock curl
-    add_mock sh
-    add_mock zsh
-    add_mock which "0" "/usr/bin/zsh"
 
     export REPO_ROOT
 }
@@ -41,32 +37,39 @@ teardown() {
     assert_called_with "apt-get update"
 }
 
-@test "base-ubuntu.sh: installs base packages including zsh" {
+@test "base-ubuntu.sh: installs base packages (bash-only, no zsh)" {
     export STACK="php74"
     bash "$BASE_UBUNTU_SH"
     assert_called_with "apt-get install"
-    assert_called_with "zsh"
+    assert_called_with "fzf"
+    run bash -c "grep -F ' zsh ' '$MOCK_CALLS_LOG'"
+    [ "$status" -ne 0 ]
 }
 
-@test "base-ubuntu.sh: configures zsh via .bash_profile (no chsh)" {
+@test "base-ubuntu.sh: does not write .bash_profile exec trick" {
     export STACK="php74"
     bash "$BASE_UBUNTU_SH"
-    [ -f "$HOME/.bash_profile" ]
-    grep -q "zsh" "$HOME/.bash_profile"
+    [ ! -f "$HOME/.bash_profile" ]
 }
 
-@test "base-ubuntu.sh: creates .zshrc symlink pointing to stack dotfile" {
+@test "base-ubuntu.sh: creates .bashrc symlink pointing to stack dotfile" {
     export STACK="php74"
     bash "$BASE_UBUNTU_SH"
-    [ -L "$HOME/.zshrc" ]
-    [[ "$(readlink "$HOME/.zshrc")" == "$REPO_ROOT/dotfiles/php74/.zshrc" ]]
+    [ -L "$HOME/.bashrc" ]
+    [[ "$(readlink "$HOME/.bashrc")" == "$REPO_ROOT/dotfiles/php74/.bashrc" ]]
 }
 
-@test "base-ubuntu.sh: creates .zshrc_base symlink pointing to base.zshrc" {
+@test "base-ubuntu.sh: creates .bashrc_base symlink pointing to base.bashrc" {
     export STACK="php74"
     bash "$BASE_UBUNTU_SH"
-    [ -L "$HOME/.zshrc_base" ]
-    [[ "$(readlink "$HOME/.zshrc_base")" == "$REPO_ROOT/dotfiles/base.zshrc" ]]
+    [ -L "$HOME/.bashrc_base" ]
+    [[ "$(readlink "$HOME/.bashrc_base")" == "$REPO_ROOT/dotfiles/base.bashrc" ]]
+}
+
+@test "base-ubuntu.sh: creates .bashrc.d directory" {
+    export STACK="php74"
+    bash "$BASE_UBUNTU_SH"
+    [ -d "$HOME/.bashrc.d" ]
 }
 
 @test "base-ubuntu.sh: creates dmde symlink in ~/.local/bin" {

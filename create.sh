@@ -51,6 +51,7 @@ _cleanup_stale_tracking() {
             fi
         done
         if [[ "${other_has_it}" == false ]]; then
+            rm -f "${HOME}/.bashrc.d/${extra_name}.sh"
             rm -f "${HOME}/.zshrc.d/${extra_name}.zsh"
         fi
     done

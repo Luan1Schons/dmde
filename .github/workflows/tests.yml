@@ -36,4 +36,8 @@ jobs:
             dmde create.sh install.sh \
             distrobox/lib/*.sh \
             distrobox/*/setup.sh \
-            extras/*/*/install.sh
+            extras/*/*/install.sh \
+            $(find extras -name 'uninstall.sh') \
+            dotfiles/base.bashrc \
+            dotfiles/*/env.sh \
+            dotfiles/*/.bashrc
