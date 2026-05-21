@@ -80,3 +80,17 @@ teardown() {
     [ -L "$HOME/.local/bin/dmde" ]
     [[ "$(readlink "$HOME/.local/bin/dmde")" == "$REPO_ROOT/dmde" ]]
 }
+
+@test "base.sh: writes .bash_profile that sources .bashrc" {
+    export STACK="laravel"
+    bash "$BASE_SH"
+    [ -f "$HOME/.bash_profile" ]
+    grep -q '\.bashrc' "$HOME/.bash_profile"
+}
+
+@test "base.sh: leaves existing .bash_profile alone" {
+    export STACK="laravel"
+    echo "custom user content" > "$HOME/.bash_profile"
+    bash "$BASE_SH"
+    grep -q "custom user content" "$HOME/.bash_profile"
+}

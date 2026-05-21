@@ -46,10 +46,13 @@ teardown() {
     [ "$status" -ne 0 ]
 }
 
-@test "base-ubuntu.sh: does not write .bash_profile exec trick" {
+@test "base-ubuntu.sh: writes .bash_profile that sources .bashrc" {
     export STACK="php74"
     bash "$BASE_UBUNTU_SH"
-    [ ! -f "$HOME/.bash_profile" ]
+    [ -f "$HOME/.bash_profile" ]
+    grep -q '\.bashrc' "$HOME/.bash_profile"
+    run grep -F "exec" "$HOME/.bash_profile"
+    [ "$status" -ne 0 ]
 }
 
 @test "base-ubuntu.sh: creates .bashrc symlink pointing to stack dotfile" {

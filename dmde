@@ -364,7 +364,12 @@ case "${COMMAND}" in
         ;;
     enter)
         _require_host
-        distrobox enter "$@"
+        # Force bash -l as the entry shell. Without this, distrobox enter
+        # mirrors the host's $SHELL — if you use zsh on the host, it tries
+        # to launch zsh inside the (bash-only) container and fails with
+        # "unknown option: --zsh". The zsh extra rigs .bash_profile to
+        # exec into zsh when installed.
+        distrobox enter "$@" -- bash -l
         ;;
     rm)
         _require_host

@@ -22,5 +22,15 @@ ln -sf "$REPO_ROOT/dotfiles/base.bashrc"    "$HOME/.bashrc_base"
 ln -sf "$REPO_ROOT/dotfiles/$STACK/.bashrc" "$HOME/.bashrc"
 mkdir -p "$HOME/.bashrc.d"
 
+# Login bash sources .bash_profile, not .bashrc directly. Chain to .bashrc
+# so `distrobox enter -- bash -l` lands in a configured shell. The `zsh`
+# extra prepends its own exec block above this line.
+if [[ ! -f "$HOME/.bash_profile" ]]; then
+    cat > "$HOME/.bash_profile" << 'EOF'
+# Source .bashrc for interactive login shells.
+[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
+EOF
+fi
+
 mkdir -p "$HOME/.local/bin"
 ln -sf "$REPO_ROOT/dmde" "$HOME/.local/bin/dmde"

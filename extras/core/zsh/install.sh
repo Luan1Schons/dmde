@@ -44,19 +44,24 @@ mkdir -p "$HOME/.zshrc.d"
 mkdir -p "$HOME/.zsh/completions"
 ln -sf "$REPO_ROOT/dotfiles/zsh/_dmde" "$HOME/.zsh/completions/_dmde"
 
-# Hand off bash login sessions to zsh (distrobox-friendly: avoids chsh which
-# trips up `distrobox enter` on Ubuntu — it passes an internal flag that some
-# zsh versions reject).
+# Hand off bash login sessions to zsh. Prepend the exec block to
+# .bash_profile so it runs BEFORE .bashrc is sourced — when zsh is
+# available, we exec into it and skip the bash setup entirely.
 ZSH_PATH="$(command -v zsh 2>/dev/null)"
 PROFILE="$HOME/.bash_profile"
-MARKER="# >>> dmde:zsh-exec >>>"
-if ! grep -qF "${MARKER}" "${PROFILE}" 2>/dev/null; then
+MARKER_BEGIN="# >>> dmde:zsh-exec >>>"
+MARKER_END="# <<< dmde:zsh-exec <<<"
+
+if ! grep -qF "${MARKER_BEGIN}" "${PROFILE}" 2>/dev/null; then
+    EXISTING=""
+    [[ -f "${PROFILE}" ]] && EXISTING="$(cat "${PROFILE}")"
     {
-        printf '%s\n' "${MARKER}"
+        printf '%s\n' "${MARKER_BEGIN}"
         printf 'if [ -x "%s" ]; then export SHELL="%s"; exec "%s" -l; fi\n' \
             "${ZSH_PATH}" "${ZSH_PATH}" "${ZSH_PATH}"
-        printf '%s\n' "# <<< dmde:zsh-exec <<<"
-    } >> "${PROFILE}"
+        printf '%s\n' "${MARKER_END}"
+        [[ -n "${EXISTING}" ]] && printf '%s\n' "${EXISTING}"
+    } > "${PROFILE}"
 fi
 
 echo "zsh installed. Open a new shell (or run 'exec zsh -l') to use it."
