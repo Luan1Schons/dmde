@@ -91,9 +91,9 @@ teardown() {
     assert_called_with "distrobox enter dev-laravel"
 }
 
-@test "dmde: rm calls distrobox rm" {
+@test "dmde: rm calls distrobox rm with -f (force)" {
     run bash "$DMDE" rm dev-laravel
-    assert_called_with "distrobox rm dev-laravel"
+    assert_called_with "distrobox rm -f dev-laravel"
 }
 
 @test "dmde: extras shows available extras" {
@@ -242,7 +242,7 @@ teardown() {
     echo "laravel" > "$HOME/.local/share/dev-env/containers/dev-laravel/stack"
     run bash "$DMDE" rebuild dev-laravel
     [ "$status" -eq 0 ]
-    assert_called_with "distrobox rm dev-laravel"
+    assert_called_with "distrobox rm -f dev-laravel"
     assert_called_with "distrobox create --name dev-laravel"
 }
 
@@ -251,7 +251,7 @@ teardown() {
     echo "laravel" > "$HOME/.local/share/dev-env/containers/dev-laravel/stack"
     run bash "$DMDE" rebuild laravel
     [ "$status" -eq 0 ]
-    assert_called_with "distrobox rm dev-laravel"
+    assert_called_with "distrobox rm -f dev-laravel"
 }
 
 @test "dmde: logs exits 1 with missing container arg" {

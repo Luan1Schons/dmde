@@ -183,7 +183,9 @@ _dmde_logs() {
 _dmde_rm() {
     local container="$1"; shift
     DMDE_LOG_FILE="$(_log_file_for "${container}")"
-    _run "Removing ${container}" distrobox rm "${container}" "$@"
+    # -f forces removal even when the container is running and skips the
+    # interactive confirmation prompt that _run cannot answer.
+    _run "Removing ${container}" distrobox rm -f "${container}" "$@"
 
     local tracking_name="${container}"
     if [[ ! -d "${HOME}/.local/share/dev-env/containers/${container}" ]] && \
@@ -238,7 +240,7 @@ _dmde_rebuild() {
 
     _dim "Rebuilding ${container} (stack: ${stack})"
     DMDE_LOG_FILE="$(_log_file_for "${container}")"
-    _dmde_rm "${container}" -f
+    _dmde_rm "${container}"
     _run "Setting up ${container} (${stack})" \
         bash "${REPO_ROOT}/create.sh" "${stack}" "${container}"
     _dim "Enter with: dmde enter ${container}"
