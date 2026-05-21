@@ -19,164 +19,88 @@
   </a>
 </p>
 
-Minha lib pessoal para manter o mesmo padrão de desenvolvimento em todos os meus ambientes e equipamentos.
+<p align="center"><em>Um comando, um ambiente de desenvolvimento completo, idêntico em qualquer máquina Linux.</em></p>
 
 ---
 
-Eu trabalho em vários projetos com stacks diferentes — Laravel, Python, Node — e sempre tive o mesmo problema: trocar de máquina ou reinstalar o sistema significava horas reconfigurando editor, plugins, LSPs, ferramentas de terminal. Cada ambiente ficava ligeiramente diferente do anterior. Às vezes algo que funcionava num lugar quebrava em outro.
+## O problema
 
-Criei essa lib para resolver isso de vez.
+Programo em Laravel, Python e Node em vários projetos ao mesmo tempo. Cada troca de máquina ou reinstalação do sistema custava uma tarde reconfigurando editor, plugins, LSPs, versões de linguagem, fonte do terminal, plugins do zsh. E mesmo com essa tarde, os ambientes acabavam ligeiramente diferentes — algo que funcionava num lugar quebrava em outro.
 
-A ideia é simples: cada stack vive num container Arch Linux isolado, criado com um único comando, com tudo que eu uso no dia a dia já configurado — zsh, oh-my-zsh, AstroNvim com os LSPs certos para a linguagem, Homebrew, fzf, btop. O container compartilha o `$HOME` com o host, então meus arquivos e histórico de shell estão lá naturalmente.
+## A solução
 
-**Não é substituto do Docker.** Docker roda serviços — banco, API, fila. Isso aqui é o ambiente onde eu *programo*. São coisas diferentes.
+Este repo resolve isso de vez. Cada stack vive num container Linux isolado, criado por **um comando**, já com tudo pronto: zsh + oh-my-zsh, AstroNvim com os LSPs certos da linguagem, Composer/nvm/pyenv/poetry conforme a stack, Homebrew, fzf, btop.
 
-Se você tem o mesmo problema, sinta-se à vontade para usar e contribuir.
+O container compartilha o `$HOME` com o host (via [distrobox](https://distrobox.it/)), então arquivos, histórico do shell e Git ficam no lugar de sempre. Nenhuma cópia, nenhum bind mount manual.
 
----
-
-### Na prática
-
-**Novo equipamento ou reinstalação do sistema:**
-```bash
-git clone https://github.com/Luan1Schons/distrobox-my-dev-environment.git
-dmde create laravel && dmde install dev-laravel astronvim
-# ambiente idêntico ao anterior em minutos
-```
-
-**Começar a trabalhar num projeto Laravel:**
-```bash
-dmde create laravel                  # Arch + PHP + Composer + nvm
-dmde install dev-laravel astronvim   # AstroNvim com LSPs de PHP, Blade e TypeScript
-dmde enter dev-laravel
-```
-
-**Começar a trabalhar num projeto Python:**
-```bash
-dmde create python                   # Arch + pyenv + poetry
-dmde install dev-python astronvim    # AstroNvim com LSP de Python
-dmde enter dev-python
-```
-
-**Começar a trabalhar num projeto PHP:**
-```bash
-dmde create php85                    # Arch + PHP 8.5 nativo + Composer
-dmde create php83                    # Arch + PHP 8.3 nativo + Composer
-dmde create php84                    # Ubuntu 22.04 + PHP 8.4 (ondrej/php) + Composer
-dmde create php74                    # Ubuntu 22.04 + PHP 7.4 (ondrej/php) + Composer
-dmde create php73                    # Ubuntu 22.04 + PHP 7.3 (ondrej/php) + Composer
-dmde install dev-php85 astronvim     # AstroNvim com LSP de PHP (intelephense)
-dmde enter dev-php85
-```
-
-**Recriar um ambiente do zero:**
-```bash
-dmde rm dev-laravel     # remove container e limpa todo o tracking
-dmde create laravel     # recria limpo
-```
+> **Isto não é Docker.** Docker roda *serviços* — banco, API, fila. Isto aqui é o ambiente onde eu *programo*. Propósitos diferentes, ferramentas diferentes.
 
 ---
 
 ## Requisitos
 
 - [Distrobox](https://distrobox.it/)
-- [Podman](https://podman.io/) ou Docker
+- [Podman](https://podman.io/) (recomendado) ou Docker
 
----
-
-## CLI — `dmde`
-
-O comando `dmde` é o ponto de entrada unificado para todas as operações. Ele é linkado em `~/.local/bin/dmde` dentro de cada container durante o setup.
-
-```
-dmde <comando> [args...]
-```
-
-### Comandos de container
-
-| Comando | Descrição |
-|---------|-----------|
-| `dmde create <stack> [nome]` | Cria um novo container de desenvolvimento |
-| `dmde enter <container>` | Entra em um container |
-| `dmde rm <container>` | Remove um container e limpa o tracking |
-| `dmde list` | Lista todos os containers |
-| `dmde status` | Mostra containers gerenciados com stack e extras instalados |
-
-### Comandos de extras
-
-| Comando | Descrição |
-|---------|-----------|
-| `dmde install <container> <extra> [extra2 ...]` | Instala um ou mais extras no container |
-| `dmde uninstall <container> <extra>` | Desinstala um extra do container |
-| `dmde extras` | Lista os extras disponíveis e suas dependências |
-
-### Exemplos
+## Quickstart
 
 ```bash
-dmde create laravel                      # cria dev-laravel
-dmde create laravel meu-projeto          # cria meu-projeto com a stack laravel
+# 1. Clone o repo
+git clone https://github.com/Luan1Schons/distrobox-my-dev-environment.git
+cd distrobox-my-dev-environment
+
+# 2. Crie seu primeiro container (o setup linka `dmde` em ~/.local/bin)
+./dmde create laravel
+
+# 3. Entre
 dmde enter dev-laravel
-dmde list
-dmde status
-dmde install dev-laravel brew
-dmde install dev-laravel astronvim       # instala git + neovim automaticamente
-dmde uninstall dev-laravel brew
-dmde extras
 ```
+
+A partir do segundo `create`, `dmde` já está disponível globalmente (assumindo `~/.local/bin` no `$PATH`).
 
 ---
 
 ## Stacks
 
-Uma stack é um container Linux pré-configurado (Arch ou Ubuntu, dependendo da stack) com um toolchain de linguagem e ambiente de shell.
+Uma **stack** é um container pré-configurado com o toolchain de uma linguagem.
 
-| Stack | Nome do container | Ferramentas |
-|-------|------------------|-------------|
-| `laravel` | `dev-laravel` | PHP, Composer, nvm |
-| `python` | `dev-python` | pyenv, poetry, pip |
-| `php85` | `dev-php85` | PHP 8.5 (Arch nativo), Composer |
-| `php83` | `dev-php83` | PHP 8.3 (Arch nativo), Composer |
-| `php84` | `dev-php84` | PHP 8.4 (Ubuntu 22.04 + ondrej/php), Composer |
-| `php74` | `dev-php74` | PHP 7.4 (Ubuntu 22.04 + ondrej/php), Composer |
-| `php73` | `dev-php73` | PHP 7.3 (Ubuntu 22.04 + ondrej/php), Composer |
+| Stack     | Base         | Ferramentas principais             |
+|-----------|--------------|------------------------------------|
+| `laravel` | Arch Linux   | PHP, Composer, nvm                 |
+| `python`  | Arch Linux   | pyenv, poetry, pip                 |
+| `php85`   | Arch Linux   | PHP 8.5 nativo, Composer           |
+| `php83`   | Arch Linux   | PHP 8.3 nativo, Composer           |
+| `php84`   | Ubuntu 22.04 | PHP 8.4 (ondrej/php), Composer     |
+| `php74`   | Ubuntu 22.04 | PHP 7.4 (ondrej/php), Composer     |
+| `php73`   | Ubuntu 22.04 | PHP 7.3 (ondrej/php), Composer     |
 
-Todas as stacks compartilham uma base comum: zsh, git, curl, fzf, btop, oh-my-zsh, antigen.
+Toda stack inclui uma base comum: zsh, oh-my-zsh, antigen, git, curl, fzf, btop.
 
-### Criando um container
-
+O container default tem o nome `dev-<stack>`. Pra criar com nome customizado:
 ```bash
-dmde create laravel               # → dev-laravel
-dmde create laravel meu-projeto   # → meu-projeto (nome customizado, stack laravel)
-dmde create python
+dmde create laravel meu-projeto    # → container "meu-projeto" com a stack laravel
 ```
 
 ### Versões customizadas
 
-A versão padrão de cada stack pode ser substituída via variável de ambiente no momento da criação. Útil para manter múltiplas versões em paralelo.
+Algumas stacks aceitam uma variável de ambiente pra travar uma versão específica — útil pra manter várias versões em paralelo.
 
 **Python** (padrão: 3.12.10):
 ```bash
-PYTHON_VERSION=3.9.21 dmde create python             # Python 3.9 em dev-python
-PYTHON_VERSION=3.9.21 dmde create python dev-py39    # Python 3.9 num container separado
+PYTHON_VERSION=3.9.21 dmde create python              # Python 3.9 em dev-python
+PYTHON_VERSION=3.9.21 dmde create python dev-py39     # Python 3.9 num container separado
 ```
 
-Para listar todas as versões disponíveis, dentro de um container com a stack instalada:
+Pra listar versões disponíveis, dentro do container:
 ```bash
-pyenv install --list    # versões Python disponíveis
-```
-
-### Entrando em um container
-
-```bash
-dmde enter dev-laravel
+pyenv install --list
 ```
 
 ### Extensões PHP
 
-Cada stack PHP tem um arquivo `distrobox/<stack>/extensions` com uma extensão por linha. O setup lê esse arquivo e instala tudo automaticamente. Para adicionar ou remover extensões, edite o arquivo e recrie o container.
+Cada stack PHP tem um arquivo `distrobox/<stack>/extensions` — uma extensão por linha. O setup lê e instala tudo automaticamente. Pra mudar, edite o arquivo e rode `dmde rebuild dev-<stack>`.
 
-**Exemplo — adicionar redis ao php83:**
-```
+```text
 # distrobox/php83/extensions
 php83-gd
 php83-intl
@@ -186,87 +110,137 @@ php83-sqlite
 php83-redis        # adicione aqui
 ```
 
-```bash
-dmde rm dev-php83
-dmde create php83
-```
-
-> Stacks Arch (`php83`, `php85`) usam o prefixo `phpXY-` (ex: `php83-redis`).
-> Stacks Ubuntu (`php73`, `php74`, `php84`) usam o prefixo `phpX.Y-` (ex: `php8.4-redis`).
+> **Convenção de naming:**
+> - Stacks Arch (`php83`, `php85`) → prefixo `phpXY-` (ex: `php83-redis`)
+> - Stacks Ubuntu (`php73`, `php74`, `php84`) → prefixo `phpX.Y-` (ex: `php8.4-redis`)
 
 ---
 
 ## Extras
 
-Extras são ferramentas opcionais instaladas no container após a criação. As dependências são resolvidas automaticamente.
+Extras são ferramentas opcionais instaladas **após** a criação do container. Dependências são resolvidas automaticamente.
 
-| Extra | Depende de | Descrição |
-|-------|-----------|-----------|
-| `git` | — | Git via pacman |
-| `neovim` | — | Neovim via pacman |
-| `brew` | `git` | Homebrew para Linux |
-| `lazyvim` | `git`, `neovim` | Config inicial do LazyVim |
-| `astronvim` | `git`, `neovim` | AstroNvim v4 com isolamento por stack |
-
-### Instalando extras
+| Extra       | Depende de        | Descrição                                       |
+|-------------|-------------------|-------------------------------------------------|
+| `git`       | —                 | Git                                             |
+| `neovim`    | —                 | Neovim                                          |
+| `brew`      | `git`             | Homebrew para Linux                             |
+| `lazyvim`   | `git`, `neovim`   | Config inicial do LazyVim                       |
+| `astronvim` | `git`, `neovim`   | AstroNvim v4 com isolamento de config por stack |
 
 ```bash
-dmde install dev-laravel brew
-dmde install dev-laravel astronvim       # instala git + neovim primeiro automaticamente
-dmde install dev-laravel brew astronvim  # múltiplos extras de uma vez
+dmde install dev-laravel brew                    # instala um
+dmde install dev-laravel astronvim               # puxa git + neovim automaticamente
+dmde install dev-laravel brew astronvim          # múltiplos de uma vez
+dmde uninstall dev-laravel brew                  # desinstala (bloqueado se outro extra depender dele)
 ```
 
-### Shell drop-ins
+### Drop-ins de shell
 
-Extras que modificam o shell (PATH, aliases, variáveis de ambiente) escrevem em `~/.zshrc.d/<nome>.zsh`. Esses arquivos são carregados automaticamente na inicialização. Para desativar a config de shell de um extra, delete o drop-in correspondente.
+Extras que mexem com o shell (`PATH`, aliases, env vars) escrevem em `~/.zshrc.d/<nome>.zsh`, carregado automaticamente no startup. Pra desativar a config de shell de um extra sem desinstalar, basta apagar o drop-in.
 
-### AstroNvim — isolamento por stack
+### AstroNvim — uma config isolada por stack
 
-O extra `astronvim` usa `NVIM_APPNAME` para dar a cada stack sua própria config do Neovim isolada, mesmo quando os containers compartilham o `$HOME`.
+O extra `astronvim` usa `NVIM_APPNAME` pra dar a cada stack sua própria config do Neovim, mesmo com `$HOME` compartilhado:
 
 ```
 ~/.config/nvim-laravel/   →  dotfiles/astronvim/base/ + stacks/laravel/
 ~/.config/nvim-python/    →  dotfiles/astronvim/base/ + stacks/python/
+~/.config/nvim-php85/     →  dotfiles/astronvim/base/ + stacks/php85/
 ```
 
-O drop-in `~/.zshrc.d/astronvim.zsh` define `NVIM_APPNAME` automaticamente com base na stack do container.
+O drop-in `~/.zshrc.d/astronvim.zsh` resolve a stack do container atual e exporta `NVIM_APPNAME` corretamente.
 
 ---
 
-## Estrutura do projeto
+## CLI — `dmde`
+
+`dmde` é o ponto de entrada único. Após o primeiro `create`, fica linkado em `~/.local/bin/dmde`.
+
+| Comando                                  | O que faz                                                          |
+|------------------------------------------|--------------------------------------------------------------------|
+| `dmde create <stack> [nome]`             | Cria um container; nome opcional (default: `dev-<stack>`)          |
+| `dmde enter <container>`                 | Entra no container                                                 |
+| `dmde rm <container>`                    | Remove o container e limpa o tracking                              |
+| `dmde rebuild <container>`               | Recria do zero usando a stack original (`rm -f` + `create`)        |
+| `dmde list`                              | Lista todos os containers do distrobox                             |
+| `dmde status`                            | Mostra os containers gerenciados, suas stacks e extras instalados  |
+| `dmde stacks`                            | Lista as stacks disponíveis                                        |
+| `dmde logs <container>`                  | Mostra a saída capturada de `create`/`install`/`rm`                |
+| `dmde install <container> <extra>...`    | Instala um ou mais extras (resolve dependências automaticamente)   |
+| `dmde uninstall <container> <extra>`     | Desinstala um extra                                                |
+| `dmde extras`                            | Lista os extras disponíveis com suas dependências                  |
+| `dmde help`                              | Mostra ajuda                                                       |
+
+### Exemplos
+
+```bash
+dmde stacks                              # ver o catálogo
+dmde create laravel                      # cria dev-laravel
+dmde create laravel meu-api              # cria com nome customizado
+dmde install dev-laravel astronvim       # AstroNvim + git + neovim
+dmde status                              # quem tem o quê
+dmde enter dev-laravel                   # bora trabalhar
+
+# algo deu errado durante o setup?
+dmde logs dev-laravel                    # veja a saída completa
+
+# reset rápido sem digitar a stack de novo
+dmde rebuild dev-laravel
+```
+
+### Onde ficam os logs
+
+`dmde` registra a saída de `create`, `install`, `rm`, `rebuild` e `uninstall` em `~/.local/share/dev-env/logs/<container>.log` (append, com timestamp e exit code). É só rodar `dmde logs <container>` pra ver, ou abrir o arquivo direto.
+
+---
+
+## Como funciona internamente
+
+**Tracking de containers.** No momento do `create`, o nome da stack é salvo em `~/.local/share/dev-env/containers/<container>/stack`. É esse arquivo que permite `dmde status`, `dmde rebuild` e o `dmde uninstall` saberem com o que estão lidando.
+
+**Tracking de extras.** Cada extra instalado deixa um marcador vazio em `~/.local/share/dev-env/extras/<container>/<extra>`. O `install.sh` lê o array `DEPENDS=()` do `install.sh` de cada extra e instala as dependências primeiro (recursivamente), pulando o que já tem marcador.
+
+**Limpeza no `rm`.** Ao remover um container, o tracking de extras e os drop-ins de shell são apagados — exceto drop-ins ainda em uso por outro container, que ficam intactos.
+
+**Detecção de container.** Comandos que precisam de `distrobox` (todos exceto `stacks`, `extras`, `logs`, `help`) verificam `/run/.containerenv` e abortam com mensagem clara se forem chamados de dentro de um container.
+
+<details>
+<summary><strong>Estrutura do projeto</strong></summary>
 
 ```
 distrobox-my-dev-environment/
-├── dmde                        # CLI principal (create, enter, rm, list, install, extras, status, uninstall)
-├── create.sh                   # Lógica de criação de containers
-├── install.sh                  # Instalador de extras com resolução de dependências
+├── dmde                              # CLI principal
+├── create.sh                         # Lógica de criação de containers
+├── install.sh                        # Instalador de extras com resolução de dependências
 │
 ├── distrobox/
 │   ├── lib/
-│   │   ├── base.sh             # Setup base Arch (zsh, oh-my-zsh, dotfiles, link dmde)
-│   │   └── base-ubuntu.sh      # Setup base Ubuntu (apt, zsh, oh-my-zsh, dotfiles)
-│   ├── laravel/setup.sh        # Stack Laravel (PHP, Composer, nvm)
-│   ├── python/setup.sh         # Stack Python (pyenv, poetry)
-│   ├── php85/                  # PHP 8.5 (Arch nativo + Composer)
+│   │   ├── base.sh                   # Setup base Arch
+│   │   ├── base-ubuntu.sh            # Setup base Ubuntu
+│   │   └── php-setup.sh              # Helpers compartilhados das stacks PHP
+│   ├── laravel/setup.sh              # Stack Laravel (PHP, Composer, nvm)
+│   ├── python/setup.sh               # Stack Python (pyenv, poetry)
+│   ├── php85/                        # PHP 8.5 (Arch nativo)
 │   │   ├── setup.sh
-│   │   ├── extensions          # uma linha por extensão pacman
-│   │   └── meta                # DESCRIPTION / BASE para `dmde stacks`
-│   ├── php83/                  # PHP 8.3 (Arch nativo + Composer)
-│   ├── php84/                  # PHP 8.4 (Ubuntu 22.04 + ondrej/php + Composer)
-│   ├── php74/                  # PHP 7.4 (Ubuntu 22.04 + ondrej/php + Composer)
-│   └── php73/                  # PHP 7.3 (Ubuntu 22.04 + ondrej/php + Composer)
+│   │   ├── extensions                # uma extensão por linha
+│   │   └── meta                      # DESCRIPTION / BASE para `dmde stacks`
+│   ├── php83/                        # PHP 8.3 (Arch nativo)
+│   ├── php84/                        # PHP 8.4 (Ubuntu + ondrej/php)
+│   ├── php74/                        # PHP 7.4 (Ubuntu + ondrej/php)
+│   └── php73/                        # PHP 7.3 (Ubuntu + ondrej/php)
 │
 ├── extras/
 │   ├── core/
 │   │   ├── git/install.sh
 │   │   ├── neovim/install.sh
 │   │   └── brew/install.sh
-│   ├── editors/
-│   │   ├── astronvim/install.sh    # Isolamento via NVIM_APPNAME
-│   │   └── lazyvim/install.sh
+│   └── editors/
+│       ├── astronvim/install.sh      # Isolamento via NVIM_APPNAME
+│       └── lazyvim/install.sh
 │
 ├── dotfiles/
-│   ├── base.zshrc              # Config zsh compartilhada (carrega ~/.zshrc.d/*)
+│   ├── base.zshrc                    # Config zsh compartilhada (carrega ~/.zshrc.d/*)
 │   ├── laravel/.zshrc
 │   ├── python/.zshrc
 │   ├── php85/.zshrc
@@ -274,55 +248,30 @@ distrobox-my-dev-environment/
 │   ├── php84/.zshrc
 │   ├── php74/.zshrc
 │   ├── php73/.zshrc
+│   ├── zsh/_dmde                     # Completion zsh do dmde
 │   └── astronvim/
-│       ├── base/               # Config Lua compartilhada do AstroNvim
-│       └── stacks/
-│           ├── laravel/        # Packs PHP, HTML-CSS, TypeScript, Blade
-│           ├── python/         # Pack Python
-│           ├── php85/          # Pack PHP (intelephense)
-│           ├── php83/          # Pack PHP (intelephense)
-│           ├── php84/          # Pack PHP (intelephense)
-│           ├── php74/          # Pack PHP (intelephense)
-│           └── php73/          # Pack PHP (intelephense)
+│       ├── base/                     # Config Lua compartilhada
+│       └── stacks/<stack>/           # Packs específicos por stack
 │
-└── tests/
-    ├── helpers/mock.bash       # Helpers de mock para bats-core
-    ├── base.bats
-    ├── base-ubuntu.bats
-    ├── create.bats
-    ├── install.bats
-    ├── dmde.bats
-    ├── astronvim.bats
-    ├── laravel.bats
-    ├── php85.bats
-    ├── php83.bats
-    ├── php84.bats
-    ├── php74.bats
-    ├── php73.bats
-    └── python.bats
+└── tests/                            # bats-core + mocks (114 testes)
 ```
 
----
-
-## Como os extras funcionam internamente
-
-O `install.sh` lê o array `DEPENDS=()` de cada `install.sh` de extra e instala as dependências primeiro (recursivamente). Os extras instalados são rastreados em `~/.local/share/dev-env/extras/<container>/` para evitar reinstalação.
-
-A stack do container é armazenada em `~/.local/share/dev-env/containers/<container>/stack` no momento da criação e passada como variável de ambiente `STACK` para os scripts de extras.
-
-Ao remover um container com `dmde rm`, o tracking de extras e os drop-ins de shell são limpos automaticamente.
+</details>
 
 ---
 
-## Adicionando uma nova stack
+## Contribuindo
 
-1. Crie `distrobox/<stack>/setup.sh` — exporte `STACK`, execute `source base.sh` (ou `base-ubuntu.sh` para stacks Ubuntu), instale as ferramentas
-2. (Opcional) Crie `distrobox/<stack>/meta` com `DESCRIPTION=` e `BASE=` para aparecer em `dmde stacks`
-3. (Opcional p/ stacks PHP) Crie `distrobox/<stack>/extensions` — uma extensão por linha; o setup instala todas
-4. Crie `dotfiles/<stack>/.zshrc` — carregue `~/.zshrc_base`, adicione variáveis de ambiente da stack
-5. Execute `dmde create <stack>`
+### Adicionando uma stack
 
-## Adicionando um novo extra
+1. **`distrobox/<stack>/setup.sh`** — exporte `STACK`, faça `source` do `base.sh` (Arch) ou `base-ubuntu.sh` (Ubuntu) e instale as ferramentas
+2. **`distrobox/<stack>/meta`** *(opcional)* — `DESCRIPTION=` e `BASE=` para aparecer em `dmde stacks`
+3. **`distrobox/<stack>/extensions`** *(opcional, stacks PHP)* — uma extensão por linha; o helper `_php_install_extensions_from_file` instala automaticamente
+4. **`dotfiles/<stack>/.zshrc`** — `source $HOME/.zshrc_base` + envs específicas
+5. Rode `dmde create <stack>` pra testar
 
-1. Crie `extras/<nome>/install.sh` — declare `DEPENDS=()`, implemente a instalação
-2. Execute `dmde install <container> <nome>`
+### Adicionando um extra
+
+1. **`extras/<categoria>/<nome>/install.sh`** — declare `DEPENDS=(...)` e implemente a instalação
+2. *(opcional)* `extras/<categoria>/<nome>/uninstall.sh` — pra cleanup explícito além do que `dmde rm` já faz
+3. Rode `dmde install <container> <nome>` pra testar
