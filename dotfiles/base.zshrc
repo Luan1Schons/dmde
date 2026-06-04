@@ -10,13 +10,7 @@ fi
 
 # PATH
 export PATH=$PATH:/usr/local/go/bin
-export PATH="$HOME/.local/kitty.app/bin:$PATH"
-export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
-export PATH="/home/linuxbrew/.linuxbrew/sbin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
-export PATH="$PATH:/$HOME/.yarn/bin"
-export PATH="$PATH:/$HOME/.turso"
-export PATH=/home/luan/.opencode/bin:$PATH
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
@@ -25,7 +19,6 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # Env
 export EDITOR=nvim
 export VISUAL=nvim
-export CAPACITOR_ANDROID_STUDIO_PATH="/opt/android-studio-for-platform/bin/studio"
 
 # NVM — lazy load (carrega só quando node/npm/nvm/npx é chamado)
 export NVM_DIR="${XDG_CONFIG_HOME:-$HOME}/.nvm"
@@ -51,7 +44,7 @@ fpath=(~/.zsh/completions $fpath)
 source $ZSH/oh-my-zsh.sh
 
 # Antigen — apenas plugins externos (OMZ já carregado acima)
-source /home/luan/antigen.zsh
+source $HOME/antigen.zsh
 antigen bundle supercrabtree/k
 antigen bundle zsh-users/zsh-syntax-highlighting
 antigen bundle zsh-users/zsh-autosuggestions
