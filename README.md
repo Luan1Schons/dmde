@@ -1,21 +1,21 @@
-# distrobox-my-dev-environment
+# dmde
 
 <p align="center">
-  <img src="assets/img/logo-repo.png" alt="distrobox-my-dev-environment" width="300"/>
+  <img src="assets/img/logo-repo.png" alt="dmde" width="300"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Luan1Schons/distrobox-my-dev-environment/actions/workflows/tests.yml">
-    <img src="https://github.com/Luan1Schons/distrobox-my-dev-environment/actions/workflows/tests.yml/badge.svg" alt="Tests"/>
+  <a href="https://github.com/Luan1Schons/dmde/actions/workflows/tests.yml">
+    <img src="https://github.com/Luan1Schons/dmde/actions/workflows/tests.yml/badge.svg" alt="Tests"/>
   </a>
-  <a href="https://github.com/Luan1Schons/distrobox-my-dev-environment/blob/main/LICENSE">
+  <a href="https://github.com/Luan1Schons/dmde/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License"/>
   </a>
   <img src="https://img.shields.io/badge/shell-bash%20%2F%20zsh-89E051?logo=gnubash&logoColor=white" alt="Shell"/>
   <img src="https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black" alt="Platform"/>
   <img src="https://img.shields.io/badge/powered%20by-Distrobox-blue?logo=docker&logoColor=white" alt="Distrobox"/>
-  <a href="https://github.com/Luan1Schons/distrobox-my-dev-environment/stargazers">
-    <img src="https://img.shields.io/github/stars/Luan1Schons/distrobox-my-dev-environment" alt="Stars"/>
+  <a href="https://github.com/Luan1Schons/dmde/stargazers">
+    <img src="https://img.shields.io/github/stars/Luan1Schons/dmde" alt="Stars"/>
   </a>
 </p>
 
@@ -120,8 +120,8 @@ sudo dnf install distrobox podman
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/Luan1Schons/distrobox-my-dev-environment.git
-cd distrobox-my-dev-environment
+git clone https://github.com/Luan1Schons/dmde.git
+cd dmde
 
 # 2. Crie seu primeiro container (o setup linka o CLI `dmde` em ~/.local/bin)
 ./dmde create laravel
@@ -384,7 +384,7 @@ DEPENDS=(git)
 <summary>Clique para expandir a árvore completa</summary>
 
 ```
-distrobox-my-dev-environment/
+dmde/
 ├── dmde                              # CLI principal (bash puro, 453 linhas)
 ├── create.sh                         # Lógica de criação de containers
 ├── install.sh                        # Instalador de extras com resolução de dependências
